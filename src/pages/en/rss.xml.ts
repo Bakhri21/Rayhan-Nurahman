@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
     title: "Notes — Rayhan Nurahman",
     description:
       "Notes on architecture, simulation, and the technical decisions behind web systems.",
-    site: context.site ?? "https://rayhannurahman.dev",
+    site: context.site ?? "https://portfolio.rayhannurahman.workers.dev",
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,

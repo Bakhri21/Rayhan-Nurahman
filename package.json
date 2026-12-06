@@ -13,7 +13,8 @@
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -28,6 +29,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "sharp": "^0.34.5",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
   }
 }

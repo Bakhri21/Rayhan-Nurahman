@@ -211,6 +211,7 @@ export const ui = {
       messagePlaceholder: "Ceritakan konteks, kebutuhan, dan tenggat yang Anda bayangkan.",
       success: "Pesan terkirim. Saya akan membalas secepatnya.",
       error: "Pesan gagal dikirim. Silakan gunakan email langsung.",
+      timeout: "Server tidak merespons. Periksa koneksi lalu coba lagi, atau kirim email langsung.",
       disabled:
         "Form belum aktif di lingkungan ini. Gunakan alamat email di atas untuk menghubungi saya.",
       required: "Wajib diisi.",
@@ -229,6 +230,8 @@ export const ui = {
     cv: {
       eyebrow: "Versi cetak",
       title: "Curriculum Vitae",
+      metaDescription:
+        "CV Rayhan Nurahman: mahasiswa Informatika Universitas Gunadarma semester 5 dan freelance web developer di Bekasi. Laravel, Astro, Tailwind CSS.",
       printNote:
         "Gunakan dialog cetak browser lalu pilih “Simpan sebagai PDF” untuk mengunduh versi PDF.",
       summaryTitle: "Ringkasan",
@@ -449,6 +452,7 @@ export const ui = {
       messagePlaceholder: "Share the context, the need, and the timeline you have in mind.",
       success: "Message sent. I will reply as soon as possible.",
       error: "Message failed to send. Please use email instead.",
+      timeout: "The server did not respond. Check your connection and try again, or email directly.",
       disabled:
         "The form is not active in this environment. Use the email address above to get in touch.",
       required: "Required.",
@@ -467,6 +471,8 @@ export const ui = {
     cv: {
       eyebrow: "Print version",
       title: "Curriculum Vitae",
+      metaDescription:
+        "CV of Rayhan Nurahman, a semester 5 Informatics student at Universitas Gunadarma and freelance web developer in Bekasi. Laravel, Astro, Tailwind CSS.",
       printNote:
         "Use the browser print dialog and choose “Save as PDF” to download a PDF version.",
       summaryTitle: "Summary",

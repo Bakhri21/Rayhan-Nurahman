@@ -20,7 +20,7 @@ const { Content, headings } = await render(entry);
 const slug = slugOf(entry);
 const minutes = readingMinutes(entry);
 
-const site = Astro.site ?? new URL("https://rayhannurahman.dev");
+const site = Astro.site ?? new URL("https://portfolio.rayhannurahman.workers.dev");
 const postPath = localizePath(`/blog/${slug}/`, lang);
 const jsonLd = [
   {

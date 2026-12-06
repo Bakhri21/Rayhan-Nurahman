@@ -31,7 +31,7 @@ const index = all.findIndex((item) => item.id === entry.id);
 const previous = index > 0 ? all[index - 1] : all[all.length - 1];
 const next = index < all.length - 1 ? all[index + 1] : all[0];
 
-const site = Astro.site ?? new URL("https://rayhannurahman.dev");
+const site = Astro.site ?? new URL("https://portfolio.rayhannurahman.workers.dev");
 const jsonLd = [
   {
     "@context": "https://schema.org",
@@ -51,7 +51,8 @@ const jsonLd = [
   lang={lang}
   title={entry.data.title}
   description={entry.data.summary}
-  image={entry.data.cover}
+  image={entry.data.ogImage ?? "/og/default.png"}
+  imageAlt={`${entry.data.title} — ${t.project.eyebrow}`}
   type="article"
   alternates={alternates}
   jsonLd={jsonLd}

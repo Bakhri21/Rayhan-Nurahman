@@ -18,6 +18,7 @@ const subject = lang === "id" ? `Pesan dari ${siteHost}` : `Message from ${siteH
       data-contact-form
       data-success={t.contact.success}
       data-error={t.contact.error}
+      data-timeout={t.contact.timeout}
       class="border border-line p-5 md:p-6"
     >
       <input type="hidden" name="access_key" value={accessKey} />
@@ -133,14 +134,19 @@ const subject = lang === "id" ? `Pesan dari ${siteHost}` : `Message from ${siteH
 
       button.disabled = true;
       button.textContent = "…";
+      form.setAttribute("aria-busy", "true");
       status.hidden = true;
       status.classList.remove("text-[#b91c1c]", "dark:text-[#fca5a5]");
+
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 15000);
 
       try {
         const response = await fetch(form.action, {
           method: "POST",
           body: new FormData(form),
           headers: { Accept: "application/json" },
+          signal: controller.signal,
         });
         const result = (await response.json()) as { success?: boolean };
 
@@ -151,11 +157,16 @@ const subject = lang === "id" ? `Pesan dari ${siteHost}` : `Message from ${siteH
         status.textContent = form.dataset.success ?? "Message sent.";
         status.hidden = false;
         form.reset();
-      } catch {
-        status.textContent = form.dataset.error ?? "Message failed to send.";
+      } catch (error) {
+        const timedOut = error instanceof DOMException && error.name === "AbortError";
+        status.textContent = timedOut
+          ? (form.dataset.timeout ?? "The request timed out. Please try again or email directly.")
+          : (form.dataset.error ?? "Message failed to send.");
         status.hidden = false;
         status.classList.add("text-[#b91c1c]", "dark:text-[#fca5a5]");
       } finally {
+        window.clearTimeout(timer);
+        form.removeAttribute("aria-busy");
         button.disabled = false;
         button.textContent = originalLabel;
       }

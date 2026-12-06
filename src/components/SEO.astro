@@ -8,6 +8,10 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageType?: string;
   type?: "website" | "article" | "profile";
   alternates?: Partial<Record<Lang, string>>;
   noindex?: boolean;
@@ -19,6 +23,10 @@ const {
   title,
   description,
   image = "/og/default.png",
+  imageAlt,
+  imageWidth = 1200,
+  imageHeight = 630,
+  imageType = "image/png",
   type = "website",
   alternates,
   noindex = false,
@@ -26,9 +34,10 @@ const {
 } = Astro.props;
 
 const t = useTranslations(lang);
-const site = Astro.site ?? new URL("https://rayhannurahman.dev");
+const site = Astro.site ?? new URL("https://portfolio.rayhannurahman.workers.dev");
 const canonical = new URL(Astro.url.pathname, site);
 const ogImage = new URL(image, site);
+const ogImageAlt = imageAlt ?? `${title} — ${t.site.role}`;
 const rssPath = localizePath("/rss.xml", lang);
 
 const person = {
@@ -87,7 +96,10 @@ const structuredData = [person, ...jsonLd]
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
-<meta property="og:image:alt" content={`${t.site.title} — ${t.site.role}`} />
+<meta property="og:image:type" content={imageType} />
+<meta property="og:image:width" content={String(imageWidth)} />
+<meta property="og:image:height" content={String(imageHeight)} />
+<meta property="og:image:alt" content={ogImageAlt} />
 <meta property="og:locale" content={t.site.ogLocale} />
 <meta property="og:locale:alternate" content={lang === "id" ? "en_US" : "id_ID"} />
 
@@ -95,6 +107,7 @@ const structuredData = [person, ...jsonLd]
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
 
 <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />

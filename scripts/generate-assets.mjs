@@ -7,6 +7,9 @@ const muted = "#5f6672";
 const accent = "#1e3a8a";
 const line = "#9ca3af";
 
+const esc = (value) =>
+  String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 const projects = [
   {
     n: "01",
@@ -46,10 +49,10 @@ const cover = ({ n, title, subtitle, stack, year }) => `<svg xmlns="http://www.w
 
   <line x1="72" y1="470" x2="1128" y2="470" stroke="${line}" stroke-width="1"/>
 
-  <text x="72" y="570" font-family="Georgia, 'Times New Roman', serif" font-size="82" fill="${ink}">${title}</text>
-  <text x="72" y="626" font-family="'Courier New', monospace" font-size="24" fill="${muted}">${subtitle}</text>
+  <text x="72" y="570" font-family="Georgia, 'Times New Roman', serif" font-size="82" fill="${ink}">${esc(title)}</text>
+  <text x="72" y="626" font-family="'Courier New', monospace" font-size="24" fill="${muted}">${esc(subtitle)}</text>
 
-  <text x="72" y="690" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${accent}">${stack}</text>
+  <text x="72" y="690" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${accent}">${esc(stack)}</text>
 </svg>`;
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -81,7 +84,26 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <text x="88" y="428" font-family="Georgia, 'Times New Roman', serif" font-size="32" fill="${muted}">Company profile, katalog produk, dan situs layanan.</text>
 
   <line x1="88" y1="500" x2="1112" y2="500" stroke="${line}" stroke-width="1"/>
-  <text x="88" y="548" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${muted}">rayhannurahman.dev</text>
+  <text x="88" y="548" font-family="'Courier New', monospace" font-size="18" letter-spacing="1" fill="${muted}">portfolio.rayhannurahman.workers.dev</text>
+  <text x="1112" y="548" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${muted}">KABUPATEN BEKASI, ID</text>
+</svg>`;
+
+const ogProject = ({ n, title, subtitle, stack, year }) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="${paper}"/>
+  <rect x="32" y="32" width="1136" height="566" fill="none" stroke="${ink}" stroke-width="1.5"/>
+  <rect x="32" y="32" width="12" height="566" fill="${accent}"/>
+
+  <text x="88" y="118" font-family="'Courier New', monospace" font-size="20" letter-spacing="5" fill="${muted}">STUDI KASUS / ${n}</text>
+  <text x="1112" y="118" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="4" fill="${muted}">${year}</text>
+
+  <line x1="88" y1="160" x2="1112" y2="160" stroke="${line}" stroke-width="1"/>
+
+  <text x="88" y="296" font-family="Georgia, 'Times New Roman', serif" font-size="76" fill="${ink}">${esc(title)}</text>
+  <text x="88" y="356" font-family="'Courier New', monospace" font-size="26" fill="${muted}">${esc(subtitle)}</text>
+  <text x="88" y="424" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${accent}">${esc(stack)}</text>
+
+  <line x1="88" y1="500" x2="1112" y2="500" stroke="${line}" stroke-width="1"/>
+  <text x="88" y="548" font-family="'Courier New', monospace" font-size="18" letter-spacing="1" fill="${muted}">portfolio.rayhannurahman.workers.dev</text>
   <text x="1112" y="548" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${muted}">KABUPATEN BEKASI, ID</text>
 </svg>`;
 
@@ -100,4 +122,9 @@ await sharp(iconBuffer).resize(180, 180).png().toFile("public/apple-touch-icon.p
 const ogBuffer = Buffer.from(og);
 await sharp(ogBuffer).png({ quality: 92 }).toFile("public/og/default.png");
 
-console.log("Generated covers, favicon, apple-touch-icon, and og image.");
+for (const project of projects) {
+  const projectOg = Buffer.from(ogProject(project));
+  await sharp(projectOg).png({ quality: 92 }).toFile(`public/og/${project.slug}.png`);
+}
+
+console.log("Generated covers, favicon, apple-touch-icon, and og images.");

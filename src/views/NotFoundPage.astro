@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { Lang } from "../i18n/ui";
-import { localizePath, ui, useTranslations } from "../i18n/utils";
+import { localizePath, useTranslations } from "../i18n/utils";
 
 interface Props {
   lang: Lang;
@@ -9,34 +9,22 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const en = ui.en.notFound;
 ---
 
 <BaseLayout lang={lang} title={t.notFound.title} noindex alternates={{ id: "/", en: "/en/" }}>
-  <section
-    class="py-20 md:py-28"
-    data-not-found
-    data-title-en={en.title}
-    data-body-en={en.body}
-    data-action-en={en.action}
-    data-eyebrow-en={en.eyebrow}
-  >
-    <p class="label" data-eyebrow>{t.notFound.eyebrow}</p>
-    <h1
-      class="mt-4 max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight md:text-6xl"
-      data-title
-    >
+  <section class="py-20 md:py-28">
+    <p class="label">{t.notFound.eyebrow}</p>
+    <h1 class="mt-4 max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight md:text-6xl">
       {t.notFound.title}
     </h1>
-    <p class="mt-4 max-w-xl leading-relaxed text-muted" data-body>{t.notFound.body}</p>
+    <p class="mt-4 max-w-xl leading-relaxed text-muted">{t.notFound.body}</p>
 
     <div class="mt-8 flex flex-wrap gap-3">
       <a
         href={localizePath("/", lang)}
-        data-action-link
         class="inline-flex items-center gap-2 border border-fg bg-fg px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-bg transition-colors hover:border-accent hover:bg-accent"
       >
-        <span data-action>{t.notFound.action}</span> <span aria-hidden="true">→</span>
+        <span>{t.notFound.action}</span> <span aria-hidden="true">→</span>
       </a>
       <a
         href={localizePath("/projects/", lang)}
@@ -47,23 +35,3 @@ const en = ui.en.notFound;
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  if (window.location.pathname === "/en" || window.location.pathname.startsWith("/en/")) {
-    const root = document.querySelector<HTMLElement>("[data-not-found]");
-    const title = document.querySelector<HTMLElement>("[data-title]");
-    const body = document.querySelector<HTMLElement>("[data-body]");
-    const action = document.querySelector<HTMLElement>("[data-action]");
-    const actionLink = document.querySelector<HTMLAnchorElement>("[data-action-link]");
-    const eyebrow = document.querySelector<HTMLElement>("[data-eyebrow]");
-
-    if (root) {
-      document.documentElement.lang = "en";
-      if (eyebrow) eyebrow.textContent = root.dataset.eyebrowEn ?? eyebrow.textContent;
-      if (title) title.textContent = root.dataset.titleEn ?? title.textContent;
-      if (body) body.textContent = root.dataset.bodyEn ?? body.textContent;
-      if (action) action.textContent = root.dataset.actionEn ?? action.textContent;
-      if (actionLink) actionLink.href = "/en/";
-    }
-  }
-</script>

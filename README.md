@@ -29,7 +29,8 @@ Perintah lain:
 npm run check     # type check Astro + TypeScript
 npm run build     # build statis ke dist/
 npm run preview   # pratinjau hasil build
-npm run assets    # regenerate cover SVG, favicon, dan OG image
+npm run assets    # regenerate cover SVG, favicon, dan OG PNG
+npm run deploy    # deploy dist/ ke Cloudflare Workers (butuh wrangler login)
 ```
 
 ## Struktur
@@ -48,7 +49,8 @@ src/
   views/             komponen halaman yang dipakai kedua bahasa
   styles/            token, prose, dan aturan print
 scripts/             generator aset (sharp)
-public/              favicon, cover SVG, OG image
+public/              favicon, cover SVG, OG image, _headers
+wrangler.jsonc       konfigurasi Cloudflare Workers Static Assets
 ```
 
 Rute dinamis proyek dan blog memakai `translationKey` untuk mencari pasangan
@@ -72,6 +74,7 @@ Field penting:
 | `tags`           | `web`, `simulation`, `backend`, atau `tool`     |
 | `featured`       | tampil di beranda jika `true`                   |
 | `cover`          | path aset di `public/`, misalnya `/covers/x.svg`|
+| `ogImage`        | PNG 1200×630 untuk preview sosial, misalnya `/og/x.png` |
 | `links.demo`     | hanya diisi jika URL benar-benar tersedia       |
 | `draft`          | `true` menyembunyikan konten dari build         |
 
@@ -79,7 +82,8 @@ Blog memakai skema serupa dengan `pubDate` dan `summary`. Jangan mengarang URL
 demo/repo: biarkan `links` kosong dan halaman akan menampilkan catatan arsip.
 
 Untuk cover proyek baru, tambahkan entri di `scripts/generate-assets.mjs` lalu
-jalankan `npm run assets`.
+jalankan `npm run assets`. Script yang sama membuat OG PNG 1200×630 di
+`public/og/`; isi `ogImage` di frontmatter dengan path PNG tersebut.
 
 ## Environment
 
@@ -88,30 +92,38 @@ jalankan `npm run assets`.
 | `PUBLIC_SITE_URL`     | tidak | URL absolut untuk canonical, sitemap, RSS, OG        |
 | `PUBLIC_WEB3FORMS_KEY`| tidak | access key Web3Forms; tanpa ini form jadi fallback email |
 
-`PUBLIC_SITE_URL` default ke `https://rayhannurahman.dev`. Ganti nilainya saat
-domain berubah; tidak ada URL absolut yang di-hardcode di halaman.
+`PUBLIC_SITE_URL` default ke `https://portfolio.rayhannurahman.workers.dev`.
+Ganti nilainya saat domain berubah; nilai ini di-inline saat build, jadi
+perubahan environment butuh build dan deploy ulang.
 
-## Deploy ke Vercel
+## Deploy ke Cloudflare Workers
 
-1. Push repo ke GitHub.
-2. Import di Vercel: framework **Astro**, build `npm run build`, output `dist`.
-3. Set `PUBLIC_SITE_URL` dan `PUBLIC_WEB3FORMS_KEY` di Project Settings → Environment Variables.
-4. Hubungkan domain, lalu arahkan DNS ke Vercel.
-5. Setiap push ke `main` jadi production; pull request mendapat preview URL.
+Repo terhubung ke Cloudflare lewat Workers Builds. Konfigurasi statis ada di
+`wrangler.jsonc`:
 
-Analytics belum dipasang agar build tetap portabel. Jika ingin Vercel Analytics
-dan Speed Insights, tambahkan paketnya dan komponennya di `BaseLayout`, lalu
-hapus lagi saat pindah hosting.
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Output: `dist/`
+- Node: `.nvmrc` (22)
 
-### Pindah ke Cloudflare Pages
+`assets.not_found_handling` diset ke `404-page`, sehingga Cloudflare menyajikan
+`404.html` terdekat untuk URL yang tidak ada. Build hook di `astro.config.mjs`
+menyalin `en/404/index.html` menjadi `en/404.html` agar `/en/*` yang tidak
+ditemukan tetap berbahasa Inggris tanpa JavaScript.
 
-Project ini tidak memakai `vercel.json` atau API khusus Vercel. Di Cloudflare
-Pages, set build command `npm run build`, output `dist`, dan environment variable
-yang sama. Tidak ada rewrite yang dibutuhkan.
+Header keamanan ada di `public/_headers` dan ikut tersalin ke `dist/`. Cache,
+kompresi, dan Etag ditangani Cloudflare; tidak perlu cache rule tambahan.
+
+Domain produksi saat ini `https://portfolio.rayhannurahman.workers.dev`. Jika
+ingin memakai domain sendiri nanti, hubungkan domain di dashboard Workers, ubah
+`PUBLIC_SITE_URL`, lalu redeploy.
+
+Analytics belum dipasang agar build tetap portabel. Cloudflare Web Analytics
+bisa diaktifkan dari dashboard tanpa mengubah kode.
 
 ## Sebelum rilis
 
-- `npm run check` dan `npm run build` bersih
+- `npm run check`, `npm run build`, dan `npm run check:links` bersih
 - Form kontak terkirim (isi `PUBLIC_WEB3FORMS_KEY`)
 - Sitemap di `/sitemap-index.xml`, robots menunjuk ke sana
 - Tidak ada tautan internal yang 404
