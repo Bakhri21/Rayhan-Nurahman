@@ -1,0 +1,36 @@
+---
+lang: id
+translationKey: auto-claim-reward
+title: "Auto Claim Reward Tool"
+year: 2025
+role: Developer
+stack: [Python, Flet]
+summary: "Alat desktop untuk mengotomatiskan klaim reward berulang dengan kontrol eksekusi dan status yang terlihat."
+tags: [tool]
+order: 2
+featured: false
+cover: /covers/auto-claim-reward.svg
+links: {}
+---
+
+## Masalah
+
+Klaim reward yang sama dilakukan berulang kali dengan langkah yang identik. Prosesnya membosankan, rawan terlewat, dan sulit dipantau ketika berjalan beberapa kali. Yang dibutuhkan bukan sekadar skrip sekali jalan, tetapi alat yang bisa dihentikan, dilihat statusnya, dan diperbaiki ketika gagal.
+
+## Batasan
+
+Eksekusi harus bisa berjalan tanpa interaksi terus-menerus, tetapi tetap punya antarmuka ringan. Tidak ada server; semuanya berjalan lokal. Error jaringan dan respons yang tidak terduga harus ditangani tanpa membuat aplikasi berhenti diam-diam.
+
+## Keputusan
+
+Saya memisahkan inti otomasi dari lapisan UI. Modul inti tidak tahu apa-apa tentang Flet: ia menerima konfigurasi, menjalankan urutan langkah, dan mengembalikan status. UI hanya memanggil fungsi, menampilkan progres, dan menyediakan tombol mulai/berhenti.
+
+Alur dibuat sebagai urutan state yang eksplisit, dengan log per langkah dan batas percobaan. Kegagalan dikembalikan sebagai nilai, bukan exception yang tidak tertangani, sehingga UI bisa menampilkan penyebabnya. Pemisahan ini juga memungkinkan inti diuji tanpa membuka jendela aplikasi.
+
+## Hasil
+
+Proses klaim yang sebelumnya manual bisa dijalankan dengan satu perintah dan dipantau dari satu layar. Ketika ada langkah yang gagal, status terakhir tetap terlihat sehingga pengguna tahu harus menunggu, mengulang, atau berhenti. Struktur ini membuat penambahan langkah baru tidak merusak alur yang sudah ada.
+
+## Yang akan saya ubah
+
+Saya akan menambahkan pengujian untuk setiap transisi state, kebijakan retry yang bisa dikonfigurasi, dan pencatatan durasi per langkah. Untuk penggunaan jangka panjang, antrean tugas dan observability sederhana akan lebih berguna daripada menambah fitur di UI.

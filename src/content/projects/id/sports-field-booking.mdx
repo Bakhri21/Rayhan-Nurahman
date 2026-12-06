@@ -1,0 +1,36 @@
+---
+lang: id
+translationKey: sports-field-booking
+title: "Sports Field Booking System"
+year: 2025
+role: Full-Stack Developer
+stack: [Python (Flask), MongoDB, Tailwind CSS]
+summary: "Alur pemesanan lapangan dengan data persisten, validasi slot, dan status pemesanan yang jelas."
+tags: [web, backend]
+order: 5
+featured: false
+cover: /covers/sports-field-booking.svg
+links: {}
+---
+
+## Masalah
+
+Pemesanan lapangan yang dicatat manual mudah bentrok. Jadwal yang sama bisa tercatat dua kali, status pembayaran tidak selalu sinkron, dan riwayat pemesanan sulit ditelusuri. Sistem ini dibuat untuk memusatkan alur tersebut dalam satu tempat.
+
+## Batasan
+
+Autentikasi dibuat sederhana karena fokus proyek ada pada alur pemesanan. Data harus persisten, struktur koleksi harus jelas, dan antarmuka harus cukup ringkas untuk dipakai di ponsel. Tidak ada integrasi pembayaran pada tahap ini.
+
+## Keputusan
+
+Backend menggunakan Flask dengan route yang dipisahkan per tanggung jawab: pengguna, lapangan, dan pemesanan. MongoDB dipakai karena bentuk data pemesanan mudah direpresentasikan sebagai dokumen dengan referensi ke pengguna dan lapangan.
+
+Validasi dilakukan sebelum penulisan: slot harus berada dalam jam operasional, durasi harus masuk akal, dan kombinasi lapangan + waktu tidak boleh duplikat. Status pemesanan dibuat eksplisit (menunggu, dikonfirmasi, dibatalkan) agar transisi tidak ambigu. Tailwind dipakai untuk layout responsif tanpa menambah lapisan komponen yang tidak perlu.
+
+## Hasil
+
+Semua pemesanan tercatat di satu sumber data, dan pengguna melihat status terbaru tanpa bertanya lewat pesan pribadi. Struktur koleksi memudahkan penambahan filter berdasarkan tanggal, lapangan, atau status. Proyek ini memperjelas bagaimana validasi di backend menentukan kualitas data jauh sebelum tampilan dibangun.
+
+## Yang akan saya ubah
+
+Saya akan menambahkan unique index pada kombinasi lapangan dan waktu untuk mencegah race condition, lalu menangani zona waktu secara eksplisit. Setelah itu baru integrasi pembayaran dan notifikasi, karena keduanya bergantung pada status pemesanan yang benar.

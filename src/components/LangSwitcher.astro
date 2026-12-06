@@ -1,0 +1,54 @@
+---
+import type { Lang } from "../i18n/ui";
+import { localizePath, stripLanguagePrefix, useTranslations } from "../i18n/utils";
+
+interface Props {
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+}
+
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const codes: Lang[] = ["id", "en"];
+const current = stripLanguagePrefix(Astro.url.pathname);
+const hasMap = Boolean(alternates && Object.keys(alternates).length > 0);
+---
+
+<div class="flex items-center gap-1 font-mono text-[11px] tracking-[0.12em]">
+  {
+    codes.map((code, index) => {
+      const label = code.toUpperCase();
+      const isCurrent = code === lang;
+      const target = alternates?.[code];
+      const href = target ?? localizePath(current, code);
+      const disabled = !isCurrent && hasMap && !target;
+
+      return (
+        <>
+          {index > 0 && (
+            <span aria-hidden="true" class="text-muted">
+              /
+            </span>
+          )}
+          {isCurrent ? (
+            <span aria-current="true" class="text-fg underline decoration-accent underline-offset-4">
+              {label}
+            </span>
+          ) : disabled ? (
+            <span class="cursor-not-allowed text-muted/50" title={t.labels.notTranslated} aria-disabled="true">
+              {label}
+            </span>
+          ) : (
+            <a
+              href={href}
+              title={t.labels.language}
+              class="text-muted transition-colors hover:text-accent"
+            >
+              {label}
+            </a>
+          )}
+        </>
+      );
+    })
+  }
+</div>

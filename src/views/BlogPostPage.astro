@@ -1,0 +1,130 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Tag from "../components/Tag.astro";
+import Toc from "../components/Toc.astro";
+import type { BlogEntry } from "../content.config";
+import type { Lang } from "../i18n/ui";
+import { formatDate, localizePath, useTranslations } from "../i18n/utils";
+import { readingMinutes, slugOf } from "../lib/content";
+
+interface Props {
+  entry: BlogEntry;
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+
+const { entry, lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const { Content, headings } = await render(entry);
+const slug = slugOf(entry);
+const minutes = readingMinutes(entry);
+
+const site = Astro.site ?? new URL("https://rayhannurahman.dev");
+const postPath = localizePath(`/blog/${slug}/`, lang);
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: entry.data.title,
+    description: entry.data.summary,
+    datePublished: entry.data.pubDate.toISOString(),
+    dateModified: (entry.data.updatedDate ?? entry.data.pubDate).toISOString(),
+    inLanguage: lang,
+    url: new URL(postPath, site).href,
+    author: { "@type": "Person", name: "Rayhan Nurahman" },
+    keywords: entry.data.tags.join(", "),
+  },
+];
+
+const related = (await getCollection("blog", ({ data }) => data.lang === lang && !data.draft))
+  .filter((post) => post.id !== entry.id)
+  .map((post) => ({
+    post,
+    score: post.data.tags.filter((tag) => entry.data.tags.includes(tag)).length,
+  }))
+  .filter((item) => item.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 2)
+  .map((item) => item.post);
+---
+
+<BaseLayout
+  lang={lang}
+  title={entry.data.title}
+  description={entry.data.summary}
+  type="article"
+  alternates={alternates}
+  jsonLd={jsonLd}
+>
+  <article class="py-12 md:py-16">
+    <a
+      href={localizePath("/blog/", lang)}
+      class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+    >
+      ← {t.blog.backToBlog}
+    </a>
+
+    <header class="mt-8 border-b border-line pb-8">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+        <span>{t.blog.publishedOn} {formatDate(entry.data.pubDate, lang)}</span>
+        {
+          entry.data.updatedDate && (
+            <span>{t.blog.updatedOn} {formatDate(entry.data.updatedDate, lang)}</span>
+          )
+        }
+        <span>{minutes} {t.blog.minRead}</span>
+      </div>
+
+      <h1 class="mt-4 max-w-3xl font-serif text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+        {entry.data.title}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{entry.data.summary}</p>
+
+      {
+        entry.data.tags.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {entry.data.tags.map((tag) => (
+              <Tag label={tag} />
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="mt-10 grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div class="prose md:col-span-9">
+        <Content />
+      </div>
+
+      <aside class="md:col-span-3">
+        <div class="md:sticky md:top-24">
+          <Toc headings={headings} title={t.blog.toc} />
+        </div>
+      </aside>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="mt-16 border-t border-line pt-8">
+          <p class="label">{t.blog.related}</p>
+          <div class="mt-4 grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-2">
+            {related.map((post) => (
+              <a
+                href={localizePath(`/blog/${slugOf(post)}/`, lang)}
+                class="group bg-bg p-4 transition-colors hover:bg-accent/5"
+              >
+                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  {formatDate(post.data.pubDate, lang)}
+                </span>
+                <span class="mt-2 block font-serif text-lg font-semibold leading-snug group-hover:text-accent">
+                  {post.data.title}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

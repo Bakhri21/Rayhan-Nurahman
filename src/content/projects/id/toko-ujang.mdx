@@ -1,0 +1,36 @@
+---
+lang: id
+translationKey: toko-ujang
+title: "Toko Ujang — Web-Based Store System with ML Classification"
+year: 2025
+role: Backend & System Developer
+stack: [Python (Flask), MySQL, Tailwind CSS, Machine Learning]
+summary: "Sistem toko berbasis web dengan backend terstruktur dan klasifikasi machine learning untuk mendukung keputusan produk."
+tags: [web, backend]
+order: 6
+featured: true
+cover: /covers/toko-ujang.svg
+links: {}
+---
+
+## Masalah
+
+Toko membutuhkan katalog produk yang bisa dikelola, data transaksi yang konsisten, dan cara cepat untuk mengelompokkan produk. Klasifikasi manual tidak scalable ketika jumlah produk bertambah, sementara model machine learning tidak berguna kalau tidak terhubung ke alur kerja nyata.
+
+## Batasan
+
+Proyek ini bagian dari kebutuhan akademik dengan waktu terbatas. Backend harus cukup ringan untuk dijalankan di lingkungan sederhana, tetapi tetap memisahkan logika bisnis, akses data, dan model. Model tidak boleh menjadi satu-satunya jalur; pengguna tetap harus bisa mengoreksi hasil.
+
+## Keputusan
+
+Flask dipakai sebagai lapisan aplikasi dengan route dan service yang dipisahkan. MySQL menyimpan data produk dan hasil klasifikasi. Model machine learning dijalankan di backend sebagai fungsi yang menerima teks atau fitur produk, lalu mengembalikan label beserta skor keyakinan.
+
+Alur dibuat eksplisit: input divalidasi, fitur disiapkan, model dijalankan, hasil disimpan, dan UI menampilkan label. Jika skor keyakinan rendah, hasil ditandai untuk ditinjau alih-alih diterima otomatis. Tailwind menangani tampilan agar fokus pengembangan tetap pada alur data.
+
+## Hasil
+
+Sistem menyatukan katalog, data produk, dan klasifikasi dalam satu aplikasi. Hasil model bisa dilihat dan dikoreksi, sehingga kesalahan tidak tersembunyi di balik otomatisasi. Proyek ini memperlihatkan bagaimana komponen machine learning harus diperlakukan sebagai bagian dari sistem, bukan sebagai demo terpisah.
+
+## Yang akan saya ubah
+
+Saya akan menambahkan evaluasi model yang terukur, ambang keyakinan yang bisa dikonfigurasi, dan pencatatan koreksi pengguna sebagai data evaluasi. Untuk produksi, pemrosesan model perlu dipindahkan ke job queue agar request web tidak menunggu inferensi.

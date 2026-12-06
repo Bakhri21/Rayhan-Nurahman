@@ -1,0 +1,36 @@
+---
+lang: en
+translationKey: dc-circuit-simulation
+title: "DC Circuit Simulation"
+year: 2025
+role: Designer & Developer
+stack: [HTML, Tailwind CSS, JavaScript, Chart.js]
+summary: "An interactive model for reading the relationship between voltage, current, and resistance in DC circuits."
+tags: [web, simulation]
+order: 3
+featured: true
+cover: /covers/dc-circuit-simulation.svg
+links: {}
+---
+
+## Problem
+
+The relationship between voltage, current, and resistance is easy to memorise as a formula but hard to picture as system behaviour. Changing one value changes the others, and without a visual representation the cause-and-effect disappears. The goal was to make that change visible immediately.
+
+## Constraints
+
+There was no backend and no data persistence. All calculations had to happen in the browser, feel instant, and remain comfortable on small screens. The chart must not block interaction while values change.
+
+## Decisions
+
+I used a single source of state for the input values, then derived the remaining values through pure functions. Rendering does not recalculate from the DOM; it reads state and updates the view. Chart.js displays value changes as a series, with updates separated from input events so they do not pile up.
+
+Validation runs before calculation: zero or negative resistance does not produce infinite division, and empty input is not treated as zero. Units are written explicitly so volts, amperes, and ohms do not get mixed up.
+
+## Result
+
+Every value change appears immediately in both numbers and the chart, so users can test scenarios without doing manual arithmetic. The calculation logic can move into a separate module because it does not depend on visual elements. The project confirmed the pattern I use in other simulations: calculate first, render second.
+
+## What I would change
+
+I would add unit tests for the calculation functions, a circuit schematic users can assemble, and keyboard navigation for value controls. For accessibility, the chart needs a textual alternative rather than a visual canvas alone.

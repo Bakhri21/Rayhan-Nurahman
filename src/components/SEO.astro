@@ -1,0 +1,101 @@
+---
+import type { Lang } from "../i18n/ui";
+import { localeTag, localizePath, useTranslations } from "../i18n/utils";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  image?: string;
+  type?: "website" | "article" | "profile";
+  alternates?: Partial<Record<Lang, string>>;
+  noindex?: boolean;
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  image = "/og/default.png",
+  type = "website",
+  alternates,
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const t = useTranslations(lang);
+const site = Astro.site ?? new URL("https://rayhannurahman.dev");
+const canonical = new URL(Astro.url.pathname, site);
+const ogImage = new URL(image, site);
+const rssPath = localizePath("/rss.xml", lang);
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Rayhan Nurahman",
+  jobTitle: t.site.role,
+  url: site.href,
+  email: "mailto:rayhannurahman21@gmail.com",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Bekasi",
+    addressCountry: "ID",
+  },
+  sameAs: [
+    "https://github.com/bakhri21",
+    "https://www.linkedin.com/in/rayhan-nurahman-1b29a2300/",
+  ],
+  knowsAbout: [
+    "Web development",
+    "Interactive simulation",
+    "JavaScript",
+    "Python",
+    "PHP",
+    "MySQL",
+    "MongoDB",
+  ],
+};
+
+const structuredData = [person, ...jsonLd]
+  .map((item) => JSON.stringify(item).replace(/</g, "\\u003c"))
+  .join("\n");
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content="Rayhan Nurahman" />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="alternate" type="application/rss+xml" title={`${t.site.title} — ${t.blog.title}`} href={new URL(rssPath, site)} />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={t.site.title} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={`${t.site.title} — ${t.site.role}`} />
+<meta property="og:locale" content={t.site.ogLocale} />
+<meta property="og:locale:alternate" content={lang === "id" ? "en_US" : "id_ID"} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+
+{alternates?.id && (
+  <link rel="alternate" hreflang={localeTag("id")} href={new URL(alternates.id, site)} />
+)}
+{alternates?.en && (
+  <link rel="alternate" hreflang={localeTag("en")} href={new URL(alternates.en, site)} />
+)}
+{alternates?.id && <link rel="alternate" hreflang="x-default" href={new URL(alternates.id, site)} />}
+
+<script type="application/ld+json" set:html={structuredData} />

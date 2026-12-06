@@ -1,0 +1,43 @@
+---
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label={t.labels.theme}
+  aria-pressed="false"
+  class="grid h-8 w-8 place-items-center border border-line text-sm leading-none text-muted transition-colors hover:border-accent hover:text-accent"
+>
+  <span aria-hidden="true" data-theme-icon>☾</span>
+</button>
+
+<script>
+  const root = document.documentElement;
+
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
+    const icon = button.querySelector<HTMLElement>("[data-theme-icon]");
+
+    const sync = () => {
+      const dark = root.classList.contains("dark");
+      button.setAttribute("aria-pressed", String(dark));
+      if (icon) icon.textContent = dark ? "☀" : "☾";
+    };
+
+    sync();
+
+    button.addEventListener("click", () => {
+      const dark = root.classList.toggle("dark");
+      try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      } catch {
+        /* localStorage can be unavailable */
+      }
+      sync();
+    });
+  });
+</script>

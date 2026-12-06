@@ -1,0 +1,36 @@
+---
+lang: id
+translationKey: dc-circuit-simulation
+title: "DC Circuit Simulation"
+year: 2025
+role: Designer & Developer
+stack: [HTML, Tailwind CSS, JavaScript, Chart.js]
+summary: "Model interaktif untuk membaca hubungan tegangan, arus, dan hambatan pada rangkaian DC."
+tags: [web, simulation]
+order: 3
+featured: true
+cover: /covers/dc-circuit-simulation.svg
+links: {}
+---
+
+## Masalah
+
+Hubungan antara tegangan, arus, dan hambatan mudah dihafal sebagai rumus, tetapi sulit dibayangkan sebagai perilaku sistem. Perubahan satu nilai mengubah nilai lain, dan tanpa representasi visual, hubungan sebab-akibatnya hilang. Tujuannya adalah membuat perubahan itu terlihat segera.
+
+## Batasan
+
+Tidak ada backend dan tidak ada penyimpanan data. Semua perhitungan terjadi di browser, harus terasa instan, dan tetap nyaman dipakai di layar kecil. Grafik tidak boleh memblokir interaksi saat nilai diubah.
+
+## Keputusan
+
+Saya memakai satu sumber state untuk nilai input, lalu menurunkan nilai lain lewat fungsi murni. Render tidak menghitung ulang dari DOM; ia membaca state dan memperbarui tampilan. Chart.js dipakai untuk menampilkan perubahan nilai sebagai seri, dengan pembaruan yang dipisahkan dari event input agar tidak menumpuk.
+
+Validasi ditempatkan sebelum perhitungan: hambatan nol atau negatif tidak menghasilkan pembagian tak terhingga, dan input kosong tidak dianggap nol. Satuan ditulis eksplisit agar tidak tertukar antara volt, ampere, dan ohm.
+
+## Hasil
+
+Setiap perubahan nilai langsung terlihat pada angka dan grafik, sehingga pengguna bisa menguji skenario tanpa menulis perhitungan manual. Logika perhitungan dapat dipindahkan ke modul terpisah karena tidak bergantung pada elemen visual. Proyek ini menegaskan pola yang saya pakai di simulasi lain: hitung dulu, render kemudian.
+
+## Yang akan saya ubah
+
+Saya akan menambahkan pengujian unit untuk fungsi perhitungan, skema rangkaian yang bisa disusun pengguna, dan navigasi keyboard untuk kontrol nilai. Untuk aksesibilitas, grafik perlu alternatif tekstual, bukan hanya kanvas visual.

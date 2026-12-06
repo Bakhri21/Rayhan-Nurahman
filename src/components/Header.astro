@@ -1,0 +1,126 @@
+---
+import type { Lang } from "../i18n/ui";
+import { localizePath, useTranslations } from "../i18n/utils";
+import LangSwitcher from "./LangSwitcher.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+}
+
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+
+const items = [
+  { key: "home", href: "/" },
+  { key: "about", href: "/about" },
+  { key: "projects", href: "/projects" },
+  { key: "blog", href: "/blog" },
+  { key: "contact", href: "/contact" },
+] as const;
+
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? path === "/" || path === "/en/" : path.startsWith(localizePath(href, lang));
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-bg">
+  <div class="mx-auto flex w-full max-w-5xl items-center gap-4 px-5 py-3 md:px-6">
+    <a href={localizePath("/", lang)} class="group flex items-baseline gap-3">
+      <span class="font-serif text-xl font-semibold leading-none tracking-tight">RN</span>
+      <span class="label hidden sm:inline">{t.labels.index}</span>
+    </a>
+
+    <nav
+      aria-label={t.labels.mainNav}
+      class="ml-auto hidden items-center gap-5 md:flex"
+    >
+      {
+        items.map((item) => (
+          <a
+            href={localizePath(item.href, lang)}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:text-accent",
+              isActive(item.href)
+                ? "text-fg underline decoration-accent underline-offset-4"
+                : "text-muted",
+            ]}
+          >
+            {t.nav[item.key]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-3 md:ml-0">
+      <LangSwitcher lang={lang} alternates={alternates} />
+      <ThemeToggle lang={lang} />
+      <button
+        type="button"
+        id="menu-btn"
+        data-menu-btn
+        data-label-open={t.labels.openMenu}
+        data-label-close={t.labels.closeMenu}
+        aria-label={t.labels.openMenu}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="text-lg leading-none md:hidden"
+      >
+        <span aria-hidden="true" data-menu-open>☰</span>
+        <span aria-hidden="true" data-menu-close class="hidden">✕</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-line md:hidden">
+    <nav aria-label={t.labels.mainNav} class="mx-auto flex w-full max-w-5xl flex-col px-5 py-3">
+      {
+        items.map((item) => (
+          <a
+            href={localizePath(item.href, lang)}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "border-b border-line py-3 font-mono text-xs uppercase tracking-[0.14em] last:border-b-0",
+              isActive(item.href) ? "text-accent" : "text-muted",
+            ]}
+          >
+            {t.nav[item.key]}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-menu-btn]");
+  const menu = document.getElementById("mobile-menu");
+
+  if (button && menu) {
+    const openIcon = button.querySelector("[data-menu-open]");
+    const closeIcon = button.querySelector("[data-menu-close]");
+
+    const setOpen = (open: boolean) => {
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute(
+        "aria-label",
+        open
+          ? (button.dataset.labelClose ?? "Close menu")
+          : (button.dataset.labelOpen ?? "Open menu"),
+      );
+      menu.classList.toggle("hidden", !open);
+      openIcon?.classList.toggle("hidden", open);
+      closeIcon?.classList.toggle("hidden", !open);
+    };
+
+    button.addEventListener("click", () => {
+      setOpen(button.getAttribute("aria-expanded") !== "true");
+    });
+
+    menu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+  }
+</script>

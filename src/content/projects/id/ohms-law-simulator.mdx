@@ -1,0 +1,36 @@
+---
+lang: id
+translationKey: ohms-law-simulator
+title: "Ohm's Law Interactive Simulator"
+year: 2025
+role: Frontend Developer
+stack: [HTML, Tailwind CSS, JavaScript]
+summary: "Lingkungan kecil untuk mengeksplorasi hubungan tegangan, arus, dan hambatan dengan validasi state."
+tags: [web, simulation]
+order: 4
+featured: false
+cover: /covers/ohms-law-simulator.svg
+links: {}
+---
+
+## Masalah
+
+Latihan hukum Ohm sering berhenti pada substitusi angka. Ketika hasilnya salah, tidak selalu jelas apakah kesalahannya ada di rumus, satuan, atau input. Alat ini dibuat untuk memberikan umpan balik langsung dan menjaga agar state listrik tetap masuk akal.
+
+## Batasan
+
+Aplikasi sepenuhnya client-side, harus ringan, dan nyaman dipakai di ponsel. Tidak ada akun, tidak ada backend, dan tidak ada asumsi bahwa pengguna sudah memahami notasi teknik.
+
+## Keputusan
+
+Perhitungan dipisahkan ke fungsi-fungsi kecil: satu fungsi untuk setiap kombinasi nilai yang dicari. Setiap fungsi memvalidasi input sebelum menghitung, termasuk menolak hambatan nol saat arus dihitung. Nilai ditampilkan dengan satuan yang konsisten, dan kontrol dibuat bertahap agar pengguna tidak perlu mengetik semuanya sekaligus.
+
+Tampilan menggunakan Tailwind untuk layout, tetapi keputusan perhitungan tetap berada di JavaScript murni. Tidak ada framework UI karena tidak ada state kompleks yang perlu dikelola.
+
+## Hasil
+
+Pengguna bisa mengubah satu nilai dan melihat nilai lain menyesuaikan tanpa memuat ulang halaman. Validasi mencegah hasil yang menyesatkan seperti pembagian dengan nol. Struktur fungsi yang kecil membuat rumus mudah diperiksa dan dipakai ulang di simulasi rangkaian yang lebih besar.
+
+## Yang akan saya ubah
+
+Saya akan menambahkan mode kuis dengan penjelasan langkah, penyimpanan riwayat latihan di `localStorage`, dan tampilan notasi ilmiah untuk nilai yang sangat kecil. Untuk penggunaan di kelas, mode tanpa jaringan dan cetak lembar latihan akan lebih berguna daripada animasi tambahan.

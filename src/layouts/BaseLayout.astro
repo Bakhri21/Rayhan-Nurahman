@@ -1,0 +1,81 @@
+---
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/global.css";
+
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEO from "../components/SEO.astro";
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "article" | "profile";
+  alternates?: Partial<Record<Lang, string>>;
+  noindex?: boolean;
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  image,
+  type,
+  alternates,
+  noindex,
+  jsonLd,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const pageTitle = title ? `${title} — ${t.site.title}` : `${t.site.title} — ${t.site.role}`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <SEO
+      lang={lang}
+      title={pageTitle}
+      description={description ?? t.site.description}
+      image={image}
+      type={type}
+      alternates={alternates}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem("theme");
+          const dark = stored
+            ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", dark);
+        } catch {
+          /* localStorage can be unavailable */
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">{t.labels.skipToContent}</a>
+    <Header lang={lang} alternates={alternates} />
+    <main id="main" class="mx-auto w-full max-w-5xl px-5 md:px-6">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script>
+      requestAnimationFrame(() => {
+        document.documentElement.classList.add("theme-ready");
+      });
+    </script>
+  </body>
+</html>

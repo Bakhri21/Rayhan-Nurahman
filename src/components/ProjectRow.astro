@@ -1,0 +1,47 @@
+---
+import type { ProjectEntry } from "../content.config";
+import type { Lang } from "../i18n/ui";
+import { localizePath } from "../i18n/utils";
+
+interface Props {
+  entry: ProjectEntry;
+  index: number;
+  lang: Lang;
+}
+
+const { entry, index, lang } = Astro.props;
+const slug = entry.id.split("/").pop();
+const href = localizePath(`/projects/${slug}/`, lang);
+---
+
+<a
+  href={href}
+  class="group grid grid-cols-12 items-baseline gap-x-3 gap-y-2 border-t border-line py-5 transition-colors hover:bg-accent/5"
+>
+  <span class="col-span-2 font-mono text-[11px] tabular-nums text-muted">
+    {String(index).padStart(2, "0")} / {entry.data.year}
+  </span>
+
+  <div class="col-span-10 md:col-span-6">
+    <h3
+      class="font-serif text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-accent md:text-xl"
+    >
+      {entry.data.title}
+    </h3>
+    <p class="mt-1 max-w-prose text-sm leading-relaxed text-muted">{entry.data.summary}</p>
+  </div>
+
+  <div class="col-span-10 col-start-3 md:col-span-3 md:col-start-auto">
+    <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">{entry.data.role}</p>
+    <p class="mt-1 font-mono text-[10px] leading-relaxed text-muted">
+      {entry.data.stack.join(" · ")}
+    </p>
+  </div>
+
+  <span
+    aria-hidden="true"
+    class="col-span-12 font-mono text-sm text-muted transition-transform group-hover:translate-x-1 group-hover:text-accent md:col-span-1 md:text-right"
+  >
+    →
+  </span>
+</a>

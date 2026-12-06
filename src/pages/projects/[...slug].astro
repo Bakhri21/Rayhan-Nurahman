@@ -1,0 +1,30 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import ProjectDetailPage from "../../views/ProjectDetailPage.astro";
+import { localizePath } from "../../i18n/utils";
+import { slugOf } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects", ({ data }) => data.lang === "id" && !data.draft);
+
+  return projects.map((entry) => ({
+    params: { slug: slugOf(entry) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<"projects"> };
+
+const siblings = await getCollection(
+  "projects",
+  ({ data }) => data.translationKey === entry.data.translationKey && !data.draft,
+);
+const english = siblings.find((item) => item.data.lang === "en");
+
+const alternates = {
+  id: localizePath(`/projects/${slugOf(entry)}/`, "id"),
+  ...(english ? { en: localizePath(`/projects/${slugOf(english)}/`, "en") } : {}),
+};
+---
+
+<ProjectDetailPage entry={entry} lang="id" alternates={alternates} />

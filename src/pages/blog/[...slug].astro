@@ -1,0 +1,30 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import BlogPostPage from "../../views/BlogPostPage.astro";
+import { localizePath } from "../../i18n/utils";
+import { slugOf } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => data.lang === "id" && !data.draft);
+
+  return posts.map((entry) => ({
+    params: { slug: slugOf(entry) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<"blog"> };
+
+const siblings = await getCollection(
+  "blog",
+  ({ data }) => data.translationKey === entry.data.translationKey && !data.draft,
+);
+const english = siblings.find((item) => item.data.lang === "en");
+
+const alternates = {
+  id: localizePath(`/blog/${slugOf(entry)}/`, "id"),
+  ...(english ? { en: localizePath(`/blog/${slugOf(english)}/`, "en") } : {}),
+};
+---
+
+<BlogPostPage entry={entry} lang="id" alternates={alternates} />

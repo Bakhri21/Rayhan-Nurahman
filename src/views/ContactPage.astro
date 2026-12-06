@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactForm from "../components/ContactForm.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const alternates = {
+  id: "/contact/",
+  en: "/en/contact/",
+};
+
+const channels = [
+  {
+    label: t.contact.emailLabel,
+    value: "rayhannurahman21@gmail.com",
+    href: "mailto:rayhannurahman21@gmail.com",
+    external: false,
+  },
+  {
+    label: t.contact.githubLabel,
+    value: "github.com/bakhri21",
+    href: "https://github.com/bakhri21",
+    external: true,
+  },
+  {
+    label: t.contact.linkedinLabel,
+    value: "linkedin.com/in/rayhan-nurahman",
+    href: "https://www.linkedin.com/in/rayhan-nurahman-1b29a2300/",
+    external: true,
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.contact.title}
+  description={t.contact.intro}
+  alternates={alternates}
+>
+  <section class="border-b border-line py-14 md:py-20">
+    <p class="label">{t.contact.eyebrow}</p>
+    <h1 class="mt-3 font-serif text-4xl font-semibold tracking-tight md:text-5xl">
+      {t.contact.title}
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{t.contact.intro}</p>
+
+    <div class="mt-10 grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-3">
+      {
+        channels.map((channel) => (
+          <a
+            href={channel.href}
+            target={channel.external ? "_blank" : undefined}
+            rel={channel.external ? "noopener noreferrer" : undefined}
+            class="group bg-bg p-5 transition-colors hover:bg-accent/5"
+          >
+            <p class="label">{channel.label}</p>
+            <p class="mt-3 break-all font-mono text-xs leading-relaxed group-hover:text-accent">
+              {channel.value}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <SectionHeader index="01" title={t.contact.formTitle} eyebrow={t.contact.eyebrow} />
+    <div class="mt-6 max-w-2xl">
+      <ContactForm lang={lang} />
+    </div>
+  </section>
+</BaseLayout>

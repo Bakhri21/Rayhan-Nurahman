@@ -1,0 +1,47 @@
+---
+lang: id
+translationKey: static-portfolio
+title: "Kenapa portfolio ini statis, bukan full-stack"
+summary: "Keputusan memakai Astro, content collections, dan dua bahasa — serta biaya yang sengaja tidak diambil."
+pubDate: 2026-11-28
+tags: [arsitektur, catatan]
+---
+
+Portfolio sebelumnya adalah satu file HTML dengan Tailwind dari CDN. Cepat dibuat, tetapi setiap tambahan proyek berarti menyalin blok markup dan berharap tidak ada kelas yang tertinggal. Versi ini dibangun ulang sebagai situs statis dengan Astro.
+
+## Yang benar-benar dibutuhkan portfolio
+
+Portfolio bukan aplikasi multi-pengguna. Tidak ada login, tidak ada transaksi, dan tidak ada data yang berubah setiap menit. Yang dibutuhkan:
+
+- Halaman yang cepat dan bisa diindeks.
+- Studi kasus yang mudah ditambah.
+- Dua bahasa tanpa menduplikasi layout.
+- Deploy murah dan sederhana.
+
+Tidak ada satu pun yang membutuhkan server atau database.
+
+## Content collections sebagai sumber data
+
+Setiap proyek adalah satu file MDX dengan frontmatter yang divalidasi. Halaman daftar dan halaman detail membaca sumber yang sama. Menambah proyek berarti menambah file, bukan mengedit tiga tempat.
+
+Skema juga mencegah kesalahan sepele: tahun harus angka, tautan harus URL, dan bahasa harus `id` atau `en`. Kalau data tidak valid, build gagal sebelum situs tayang.
+
+## Dua bahasa tanpa dua situs
+
+Rute Indonesia berada di root, Inggris di `/en/`. Halaman memakai komponen view yang sama dan menerima prop `lang`. Yang berbeda hanya dictionary dan konten.
+
+Halaman terjemahan hanya dibuat jika file terjemahannya ada. Tidak ada halaman kosong, dan `hreflang` hanya menunjuk pasangan yang benar-benar tersedia. Ini keputusan yang membatasi jumlah halaman, tetapi menjaga kualitas indeks.
+
+## Yang sengaja tidak diambil
+
+Saya tidak menambahkan CMS, pencarian, komentar, atau dashboard admin. Semuanya bisa ditambahkan nanti, tetapi masing-masing menambah permukaan yang harus dirawat. Portfolio yang tidak dirawat akan lebih cepat rusak daripada berkembang.
+
+Form kontak memakai layanan pihak ketiga, bukan backend sendiri. Untuk volume pesan yang rendah, itu trade-off yang masuk akal.
+
+## Biaya sebenarnya
+
+Situs statis memindahkan kompleksitas ke proses build. Build harus lolos type check, data harus valid, dan tautan harus benar. Sebagai gantinya, produksi tidak punya server yang perlu dipatch dan tidak ada database yang perlu dibackup.
+
+## Penutup
+
+Memilih statis bukan karena mode, tetapi karena kebutuhan. Ketika kebutuhan berubah — misalnya perlu admin atau pembayaran — arsitektur ini bisa ditambah, bukan dibuang. Sampai saat itu, lebih baik merawat konten daripada merawat infrastruktur.

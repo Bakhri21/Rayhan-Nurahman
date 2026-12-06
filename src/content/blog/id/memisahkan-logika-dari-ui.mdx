@@ -1,0 +1,53 @@
+---
+lang: id
+translationKey: separating-logic-from-ui
+title: "Memisahkan logika dari UI: pelajaran dari alat otomasi"
+summary: "Kenapa inti otomasi sebaiknya tidak tahu apa-apa tentang tombol, jendela, atau framework UI."
+pubDate: 2026-09-24
+tags: [arsitektur, tool]
+---
+
+Alat otomasi kecil sering dimulai sebagai satu file: ambil input, jalankan langkah, tampilkan hasil. Selama alurnya pendek, semua tercampur dan tidak terasa masalah. Begitu ada retry, status, dan tombol berhenti, campuran itu mulai menyulitkan.
+
+## Gejala logika yang menempel di UI
+
+Tanda paling jelas: fungsi inti menerima objek tombol, atau mengubah teks label langsung dari dalam proses. Ketika ingin menguji alur tanpa membuka jendela aplikasi, tidak ada jalan masuk.
+
+Pada alat klaim reward berbasis Flet, saya memisahkan dua lapisan:
+
+- `core` — menerima konfigurasi, menjalankan langkah, mengembalikan status.
+- `ui` — memanggil `core`, menampilkan progres, dan meneruskan aksi pengguna.
+
+Inti tidak mengimpor Flet. UI tidak mengetahui detail langkah.
+
+## Error sebagai nilai, bukan kejadian tak terduga
+
+Lapisan inti mengembalikan hasil yang eksplisit:
+
+```python
+def run_step(state, config):
+    if not state.ready:
+        return {"ok": False, "reason": "not_ready", "state": state}
+    # ...
+    return {"ok": True, "state": next_state}
+```
+
+UI bisa memutuskan apakah akan menampilkan pesan, mencoba lagi, atau berhenti. Exception tetap dipakai untuk kesalahan programmer, bukan untuk kegagalan yang sudah diperkirakan.
+
+## Keuntungan yang terasa
+
+Pemisahan ini membuat tiga hal lebih mudah:
+
+1. **Pengujian** — inti bisa dijalankan tanpa GUI.
+2. **Perubahan UI** — mengganti komponen atau tema tidak menyentuh alur.
+3. **Observability** — log per langkah bisa ditambahkan di satu tempat.
+
+Yang tidak langsung terasa adalah disiplinnya. Setiap kali ingin menambahkan `if ui_mode` di dalam inti, itu tanda batasnya mulai bocor.
+
+## Kapan pemisahan ini berlebihan
+
+Untuk skrip satu kali pakai, memisahkan lapisan hanya menambah file. Pemisahan masuk akal ketika alat akan dijalankan berulang, punya status yang perlu dilihat, atau kemungkinan besar akan diubah. Ukurannya bukan jumlah baris, tetapi jumlah skenario kegagalan yang harus ditangani.
+
+## Penutup
+
+UI adalah cara pengguna berbicara dengan sistem. Logika adalah sistemnya. Menjaga keduanya tetap terpisah membuat alat kecil tetap bisa dipercaya ketika requirement-nya bertambah.

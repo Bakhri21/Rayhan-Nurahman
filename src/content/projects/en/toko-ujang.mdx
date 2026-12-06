@@ -1,0 +1,36 @@
+---
+lang: en
+translationKey: toko-ujang
+title: "Toko Ujang — Web-Based Store System with ML Classification"
+year: 2025
+role: Backend & System Developer
+stack: [Python (Flask), MySQL, Tailwind CSS, Machine Learning]
+summary: "A web-based store with a structured backend and machine-learning classification to support product decisions."
+tags: [web, backend]
+order: 6
+featured: true
+cover: /covers/toko-ujang.svg
+links: {}
+---
+
+## Problem
+
+The store needed a manageable product catalogue, consistent transaction data, and a faster way to group products. Manual classification does not scale as the catalogue grows, while a machine-learning model is useless if it is not connected to a real workflow.
+
+## Constraints
+
+The project was part of an academic requirement with limited time. The backend had to stay light enough to run in a simple environment while still separating business logic, data access, and the model. The model could not be the only path; users still had to be able to correct results.
+
+## Decisions
+
+Flask served as the application layer with routes and services separated. MySQL stored product data and classification results. The machine-learning model ran in the backend as a function that receives product text or features and returns a label with a confidence score.
+
+The flow was explicit: validate input, prepare features, run the model, store the result, and display the label. When confidence was low, the result was flagged for review instead of being accepted automatically. Tailwind handled presentation so development focus stayed on the data flow.
+
+## Result
+
+The system brought catalogue, product data, and classification into one application. Model output could be inspected and corrected, so errors were not hidden behind automation. The project showed how a machine-learning component should be treated as part of a system, not as a separate demo.
+
+## What I would change
+
+I would add measurable model evaluation, a configurable confidence threshold, and a log of user corrections as evaluation data. For production, inference should move to a job queue so web requests do not wait on the model.

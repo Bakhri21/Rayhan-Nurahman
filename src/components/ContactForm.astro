@@ -1,0 +1,163 @@
+---
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY;
+const subject =
+  lang === "id" ? "Pesan dari rayhannurahman.dev" : "Message from rayhannurahman.dev";
+---
+
+{
+  accessKey ? (
+    <form
+      action="https://api.web3forms.com/submit"
+      method="POST"
+      data-contact-form
+      data-success={t.contact.success}
+      data-error={t.contact.error}
+      class="border border-line p-5 md:p-6"
+    >
+      <input type="hidden" name="access_key" value={accessKey} />
+      <input type="hidden" name="subject" value={subject} />
+      <input type="hidden" name="from_name" value="rayhannurahman.dev" />
+      <input
+        type="checkbox"
+        name="botcheck"
+        class="hidden"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+      />
+
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
+          <label
+            for="contact-name"
+            class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+          >
+            {t.contact.name}
+          </label>
+          <input
+            id="contact-name"
+            name="name"
+            type="text"
+            required
+            autocomplete="name"
+            placeholder={t.contact.namePlaceholder}
+            class="mt-2 w-full border border-line bg-transparent px-3 py-2 font-mono text-sm text-fg placeholder:text-muted/60 focus:border-accent"
+          />
+        </div>
+
+        <div>
+          <label
+            for="contact-email"
+            class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+          >
+            {t.contact.email}
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder={t.contact.emailPlaceholder}
+            class="mt-2 w-full border border-line bg-transparent px-3 py-2 font-mono text-sm text-fg placeholder:text-muted/60 focus:border-accent"
+          />
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <label
+          for="contact-message"
+          class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+        >
+          {t.contact.message}
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows="6"
+          required
+          placeholder={t.contact.messagePlaceholder}
+          class="mt-2 w-full resize-y border border-line bg-transparent px-3 py-2 font-mono text-sm text-fg placeholder:text-muted/60 focus:border-accent"
+        ></textarea>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <p class="max-w-sm font-mono text-[10px] leading-relaxed text-muted">{t.contact.formNote}</p>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center border border-fg bg-fg px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-bg transition-colors hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {t.actions.send}
+        </button>
+      </div>
+
+      <p
+        data-form-status
+        role="status"
+        aria-live="polite"
+        class="mt-4 border border-line px-3 py-2 font-mono text-[11px] leading-relaxed"
+        hidden
+      ></p>
+    </form>
+  ) : (
+    <div class="border border-line p-5 md:p-6">
+      <p class="font-mono text-xs leading-relaxed text-muted">{t.contact.disabled}</p>
+      <a
+        href="mailto:rayhannurahman21@gmail.com"
+        class="mt-4 inline-block border border-fg px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:border-accent hover:text-accent"
+      >
+        rayhannurahman21@gmail.com
+      </a>
+    </div>
+  )
+}
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>("[data-form-status]");
+    const button = form.querySelector<HTMLButtonElement>("button[type='submit']");
+    const originalLabel = button?.textContent ?? "";
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!status || !button) return;
+
+      button.disabled = true;
+      button.textContent = "…";
+      status.hidden = true;
+      status.classList.remove("text-[#b91c1c]", "dark:text-[#fca5a5]");
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        const result = (await response.json()) as { success?: boolean };
+
+        if (!response.ok || !result.success) {
+          throw new Error("Request failed");
+        }
+
+        status.textContent = form.dataset.success ?? "Message sent.";
+        status.hidden = false;
+        form.reset();
+      } catch {
+        status.textContent = form.dataset.error ?? "Message failed to send.";
+        status.hidden = false;
+        status.classList.add("text-[#b91c1c]", "dark:text-[#fca5a5]");
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    });
+  }
+</script>

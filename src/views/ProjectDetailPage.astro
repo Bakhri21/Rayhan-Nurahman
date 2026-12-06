@@ -1,0 +1,177 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Tag from "../components/Tag.astro";
+import type { ProjectEntry } from "../content.config";
+import type { Lang } from "../i18n/ui";
+import { localizePath, useTranslations } from "../i18n/utils";
+import { slugOf } from "../lib/content";
+
+interface Props {
+  entry: ProjectEntry;
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+
+const { entry, lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(entry);
+const slug = slugOf(entry);
+const projectPath = localizePath(`/projects/${slug}/`, lang);
+
+const all = (await getCollection("projects", ({ data }) => data.lang === lang && !data.draft)).sort(
+  (a, b) => {
+    if (a.data.order !== b.data.order) return a.data.order - b.data.order;
+    return b.data.year - a.data.year;
+  },
+);
+
+const index = all.findIndex((item) => item.id === entry.id);
+const previous = index > 0 ? all[index - 1] : all[all.length - 1];
+const next = index < all.length - 1 ? all[index + 1] : all[0];
+
+const site = Astro.site ?? new URL("https://rayhannurahman.dev");
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: entry.data.title,
+    description: entry.data.summary,
+    dateCreated: String(entry.data.year),
+    inLanguage: lang,
+    url: new URL(projectPath, site).href,
+    author: { "@type": "Person", name: "Rayhan Nurahman" },
+    keywords: entry.data.stack.join(", "),
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={entry.data.title}
+  description={entry.data.summary}
+  image={entry.data.cover}
+  type="article"
+  alternates={alternates}
+  jsonLd={jsonLd}
+>
+  <article class="py-12 md:py-16">
+    <a
+      href={localizePath("/projects/", lang)}
+      class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent"
+    >
+      ← {t.project.backToProjects}
+    </a>
+
+    <p class="label mt-8">{t.project.eyebrow} / {entry.data.year}</p>
+    <h1 class="mt-3 max-w-3xl font-serif text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+      {entry.data.title}
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{entry.data.summary}</p>
+
+    <dl
+      class="mt-8 grid grid-cols-1 gap-px border border-line bg-line font-mono text-[11px] md:grid-cols-3"
+    >
+      <div class="bg-bg px-3 py-2.5">
+        <dt class="uppercase tracking-[0.12em] text-muted">{t.labels.year}</dt>
+        <dd class="mt-1">{entry.data.year}</dd>
+      </div>
+      <div class="bg-bg px-3 py-2.5">
+        <dt class="uppercase tracking-[0.12em] text-muted">{t.labels.role}</dt>
+        <dd class="mt-1">{entry.data.role}</dd>
+      </div>
+      <div class="bg-bg px-3 py-2.5">
+        <dt class="uppercase tracking-[0.12em] text-muted">{t.labels.stack}</dt>
+        <dd class="mt-1 leading-relaxed">{entry.data.stack.join(" · ")}</dd>
+      </div>
+    </dl>
+
+    {
+      entry.data.cover && (
+        <figure class="mt-8">
+          <img
+            src={entry.data.cover}
+            alt={`${t.labels.cover}: ${entry.data.title}`}
+            width="1200"
+            height="750"
+            class="w-full border border-line"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="label mt-2">{t.project.coverNote}</figcaption>
+        </figure>
+      )
+    }
+
+    <div class="mt-10 grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div class="prose md:col-span-9">
+        <Content />
+      </div>
+
+      <aside class="md:col-span-3">
+        <div class="border border-line p-4">
+          <p class="label">{t.project.links}</p>
+          {
+            entry.data.links.demo || entry.data.links.repo ? (
+              <ul class="mt-3 space-y-2 font-mono text-[11px]">
+                {entry.data.links.demo && (
+                  <li>
+                    <a
+                      class="link text-muted hover:text-accent"
+                      href={entry.data.links.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t.labels.demo} ↗
+                    </a>
+                  </li>
+                )}
+                {entry.data.links.repo && (
+                  <li>
+                    <a
+                      class="link text-muted hover:text-accent"
+                      href={entry.data.links.repo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t.labels.repo} ↗
+                    </a>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p class="mt-3 font-mono text-[10px] leading-relaxed text-muted">
+                {t.project.noLinks}
+              </p>
+            )
+          }
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          {entry.data.tags.map((tag) => <Tag label={tag} />)}
+        </div>
+      </aside>
+    </div>
+
+    <nav class="mt-16 grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-2">
+      <a
+        href={localizePath(`/projects/${slugOf(previous)}/`, lang)}
+        class="group bg-bg p-4 transition-colors hover:bg-accent/5"
+      >
+        <span class="label">← {t.project.prevProject}</span>
+        <span class="mt-2 block font-serif text-lg font-semibold group-hover:text-accent">
+          {previous.data.title}
+        </span>
+      </a>
+      <a
+        href={localizePath(`/projects/${slugOf(next)}/`, lang)}
+        class="group bg-bg p-4 text-left transition-colors hover:bg-accent/5 md:text-right"
+      >
+        <span class="label">{t.project.nextProject} →</span>
+        <span class="mt-2 block font-serif text-lg font-semibold group-hover:text-accent">
+          {next.data.title}
+        </span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>

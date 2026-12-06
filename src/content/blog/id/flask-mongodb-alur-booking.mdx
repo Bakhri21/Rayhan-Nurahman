@@ -1,0 +1,56 @@
+---
+lang: id
+translationKey: flask-mongodb-booking-flow
+title: "Flask + MongoDB: menjaga alur booking tetap konsisten"
+summary: "Validasi slot, unique index, dan transisi status — tiga hal yang menentukan apakah data booking bisa dipercaya."
+pubDate: 2026-10-19
+tags: [backend, arsitektur]
+---
+
+Sistem booking terlihat sederhana: pilih lapangan, pilih waktu, simpan. Masalahnya muncul ketika dua orang memilih slot yang sama, ketika zona waktu berbeda, atau ketika status pemesanan berubah tanpa aturan yang jelas. Database yang longgar akan menyimpan semua konflik itu dengan rapi.
+
+## Validasi di batas sistem
+
+Validasi di frontend berguna untuk pengalaman pengguna, tetapi bukan jaminan. Backend harus memeriksa ulang:
+
+- Slot berada dalam jam operasional.
+- Durasi sesuai dengan aturan.
+- Lapangan ada dan aktif.
+- Waktu mulai belum lewat.
+
+Kalau salah satu gagal, tidak ada dokumen yang ditulis.
+
+## Unique index, bukan sekadar pengecekan
+
+Pola `find` lalu `insert` punya celah: dua request bisa lolos pengecekan sebelum salah satunya menulis. Solusinya bukan menambah `if`, tetapi membiarkan database menegakkan aturan.
+
+```python
+bookings.create_index(
+    [("court_id", 1), ("start", 1)],
+    unique=True,
+)
+```
+
+Saat terjadi `DuplicateKeyError`, backend menerjemahkannya menjadi respons yang bisa dipahami pengguna. Ini lebih dapat dipercaya daripada pengecekan aplikasi semata.
+
+## Status sebagai state machine
+
+Status pemesanan tidak boleh berupa string bebas. Saya membatasinya pada transisi yang jelas:
+
+- `pending` → `confirmed`
+- `pending` → `cancelled`
+- `confirmed` → `cancelled`
+
+Perubahan lain ditolak. Dengan begitu, laporan dan UI tidak perlu menebak arti status. Setiap transisi juga bisa mencatat waktu dan pelakunya.
+
+## Zona waktu
+
+Menyimpan waktu lokal adalah cara cepat mendapatkan bug. Simpan waktu dalam UTC, kirim zona waktu lapangan secara eksplisit, dan konversi hanya di lapisan tampilan. Ini terutama penting ketika sistem dipakai di luar satu kota.
+
+## Yang belum ada
+
+Sistem ini belum menangani pembayaran dan notifikasi. Keduanya sengaja ditunda karena bergantung pada status yang benar. Menambahkan pembayaran sebelum transisi status stabil hanya akan membuat rekonsiliasi lebih sulit.
+
+## Penutup
+
+Konsistensi booking tidak datang dari UI yang rapi. Ia datang dari batas validasi yang jelas, constraint di database, dan status yang tidak bisa diubah sembarangan. Sisanya adalah fitur.

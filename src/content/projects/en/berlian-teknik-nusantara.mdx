@@ -1,0 +1,36 @@
+---
+lang: en
+translationKey: berlian-teknik-nusantara
+title: "Company Profile & Product Management System — PT Berlian Teknik Nusantara"
+year: 2023
+role: Designer & Developer
+stack: [HTML, CSS (Flexbox), JavaScript, PHP, MySQL]
+summary: "A company profile with a dynamic product catalogue and an admin panel for managing products and customer inquiries."
+tags: [web, backend]
+order: 1
+featured: true
+cover: /covers/berlian-teknik-nusantara.svg
+links: {}
+---
+
+## Problem
+
+PT Berlian Teknik Nusantara needed a web presence that could explain its engineering services and products while collecting inquiries from prospective clients. Product information was scattered across documents and private conversations. There was no single place to update the catalogue and no clear workflow for following up on incoming messages.
+
+## Constraints
+
+The work ran on shared hosting with native PHP and no framework. There was no build pipeline, no separate staging environment, and deployment went straight to production. The content editor was not a developer, so the admin panel had to be usable without technical supervision.
+
+## Decisions
+
+I separated the public pages from the admin panel into distinct file modules, with the database connection and shared functions in a single layer. Products and contact messages lived in MySQL. The admin panel provided CRUD operations for products, while incoming messages were read as a queue.
+
+On the frontend, layout was built with Flexbox and the content structure was kept consistent so it could be extended. Page metadata was filled per page, and domain, email, and deployment configuration were handled through cPanel. There was no ORM; queries were written explicitly so behaviour was easy to trace on shared hosting.
+
+## Result
+
+The site runs as an active company profile, and the product catalogue can be updated without touching code. Inquiries arrive in one place, so follow-up no longer depends on memory or private chat. The project became an end-to-end exercise: frontend structure, data management, admin workflow, and production deployment.
+
+## What I would change
+
+I would add consistent validation and prepared statements across every endpoint, then move secrets out of the codebase. If I rebuilt it, I would choose a small router and explicit templates from the start, plus automated backups before handing the admin panel to non-technical users.

@@ -1,0 +1,56 @@
+---
+lang: id
+translationKey: anatomy-dc-simulation
+title: "Anatomi simulasi rangkaian DC: hitung dulu, render kemudian"
+summary: "Cara saya memisahkan state, perhitungan, dan render pada simulasi rangkaian — dan kenapa urutannya penting."
+pubDate: 2026-08-12
+tags: [simulasi, arsitektur]
+---
+
+Simulasi rangkaian terlihat seperti soal matematika yang dibungkus UI. Padahal masalah utamanya bukan rumus, melainkan menjaga agar satu perubahan nilai tidak menghasilkan tampilan yang saling bertentangan. Artikel ini membahas struktur yang saya pakai di simulasi rangkaian DC.
+
+## Satu state, banyak turunan
+
+Langkah pertama adalah menentukan apa yang benar-benar disimpan. Di simulasi ini, hanya nilai input yang disimpan: tegangan dan hambatan. Arus adalah nilai turunan, bukan state terpisah.
+
+```js
+const state = { voltage: 12, resistance: 6 };
+
+function current({ voltage, resistance }) {
+  if (!Number.isFinite(voltage) || !Number.isFinite(resistance)) return null;
+  if (resistance <= 0) return null;
+  return voltage / resistance;
+}
+
+const result = current(state); // 2
+```
+
+Kalau arus ikut disimpan, ada dua sumber kebenaran. Cepat atau lambat, salah satunya akan tertinggal. Dengan satu state, render hanya perlu membaca dan menurunkan nilai.
+
+## Validasi sebelum rumus
+
+Pembagian dengan nol bukan satu-satunya jebakan. Input kosong, nilai negatif, dan angka yang bukan bilangan finite juga harus ditolak sebelum masuk ke perhitungan. Saya lebih memilih mengembalikan `null` daripada menghasilkan `Infinity` yang lalu diproses lagi oleh grafik.
+
+Validasi juga menentukan pesan yang ditampilkan. Pengguna tidak perlu tahu stack trace; mereka perlu tahu nilai mana yang tidak valid.
+
+## Grafik tanpa mengunci UI
+
+Chart.js cukup cepat, tetapi memperbarui grafik pada setiap event input bisa menumpuk. Pola yang saya pakai: perbarui state, hitung nilai, lalu jadwalkan render grafik pada frame berikutnya. Interaksi tetap terasa instan karena angka diperbarui lebih dulu.
+
+Yang penting bukan library-nya, melainkan urutannya:
+
+1. Baca input.
+2. Validasi.
+3. Hitung nilai turunan.
+4. Render angka.
+5. Render grafik.
+
+## Yang sering terlewat
+
+Satuan. Mencampur volt, miliampere, dan kiloohm adalah sumber bug yang tidak terlihat sampai hasilnya jauh. Saya menulis satuan di setiap label dan menyimpan nilai dalam satuan dasar, bukan satuan tampilan.
+
+Aksesibilitas juga sering diabaikan pada simulasi. Grafik kanvas tidak terbaca screen reader, jadi nilai penting harus tetap tersedia sebagai teks. Navigasi keyboard untuk kontrol nilai bukan fitur tambahan; ia bagian dari alat yang bisa dipakai.
+
+## Penutup
+
+Simulasi yang baik bukan yang paling banyak animasinya, tetapi yang hubungan sebab-akibatnya bisa dijelaskan. Pemisahan state, perhitungan, dan render membuat perilaku itu bisa diuji — dan membuat perubahan berikutnya tidak merusak yang sudah benar.

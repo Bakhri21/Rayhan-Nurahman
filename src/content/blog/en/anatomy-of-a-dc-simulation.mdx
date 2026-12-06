@@ -1,0 +1,56 @@
+---
+lang: en
+translationKey: anatomy-dc-simulation
+title: "Anatomy of a DC circuit simulation: calculate first, render second"
+summary: "How I separate state, calculation, and rendering in a circuit simulation — and why the order matters."
+pubDate: 2026-08-12
+tags: [simulation, architecture]
+---
+
+A circuit simulation looks like a maths problem wrapped in a UI. The real problem is not the formula, but keeping one value change from producing views that contradict each other. This note covers the structure I used in the DC circuit simulation.
+
+## One state, many derivations
+
+The first step is deciding what is actually stored. In this simulation, only input values are stored: voltage and resistance. Current is derived, not separate state.
+
+```js
+const state = { voltage: 12, resistance: 6 };
+
+function current({ voltage, resistance }) {
+  if (!Number.isFinite(voltage) || !Number.isFinite(resistance)) return null;
+  if (resistance <= 0) return null;
+  return voltage / resistance;
+}
+
+const result = current(state); // 2
+```
+
+If current is also stored, there are two sources of truth. Sooner or later, one falls behind. With a single state, rendering only has to read and derive.
+
+## Validate before the formula
+
+Division by zero is not the only trap. Empty input, negative values, and non-finite numbers must also be rejected before calculation. I prefer returning `null` over producing `Infinity` that the chart then tries to process.
+
+Validation also determines the message shown to the user. They do not need a stack trace; they need to know which value is invalid.
+
+## Charts without locking the UI
+
+Chart.js is fast enough, but updating the chart on every input event can pile up. The pattern I use: update state, calculate values, then schedule the chart render on the next frame. Interaction still feels instant because numbers update first.
+
+The important part is not the library, but the order:
+
+1. Read input.
+2. Validate.
+3. Calculate derived values.
+4. Render numbers.
+5. Render the chart.
+
+## What is often missed
+
+Units. Mixing volts, milliamps, and kilo-ohms is a source of bugs that stay invisible until results are far off. I write units in every label and store values in base units, not display units.
+
+Accessibility is also often ignored in simulations. A canvas chart is invisible to screen readers, so important values must remain available as text. Keyboard navigation for value controls is not an extra; it is part of a tool that can actually be used.
+
+## Closing
+
+A good simulation is not the one with the most animation, but the one whose cause and effect can be explained. Separating state, calculation, and rendering makes that behaviour testable — and keeps the next change from breaking what is already correct.
