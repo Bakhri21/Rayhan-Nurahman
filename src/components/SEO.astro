@@ -1,6 +1,7 @@
 ---
 import type { Lang } from "../i18n/ui";
 import { localeTag, localizePath, useTranslations } from "../i18n/utils";
+import { profile } from "../data/profile";
 
 interface Props {
   lang: Lang;
@@ -33,27 +34,35 @@ const rssPath = localizePath("/rss.xml", lang);
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Rayhan Nurahman",
+  name: profile.name,
   jobTitle: t.site.role,
   url: site.href,
-  email: "mailto:rayhannurahman21@gmail.com",
+  email: `mailto:${profile.email}`,
+  telephone: profile.phone,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Bekasi",
+    addressLocality: "Kabupaten Bekasi",
+    addressRegion: "Jawa Barat",
     addressCountry: "ID",
   },
-  sameAs: [
-    "https://github.com/bakhri21",
-    "https://www.linkedin.com/in/rayhan-nurahman-1b29a2300/",
-  ],
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Universitas Gunadarma",
+  },
+  sameAs: [profile.github, profile.linkedin, profile.portfolio],
   knowsAbout: [
     "Web development",
-    "Interactive simulation",
+    "Company profiles",
+    "Product catalogues",
+    "Laravel",
+    "Astro",
+    "Tailwind CSS",
     "JavaScript",
-    "Python",
     "PHP",
+    "Python",
     "MySQL",
     "MongoDB",
+    "On-page SEO",
   ],
 };
 
@@ -64,7 +73,7 @@ const structuredData = [person, ...jsonLd]
 
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="author" content="Rayhan Nurahman" />
+<meta name="author" content={profile.name} />
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 

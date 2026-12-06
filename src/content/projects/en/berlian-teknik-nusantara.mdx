@@ -1,36 +1,36 @@
 ---
 lang: en
 translationKey: berlian-teknik-nusantara
-title: "Company Profile & Product Management System — PT Berlian Teknik Nusantara"
-year: 2023
-role: Designer & Developer
-stack: [HTML, CSS (Flexbox), JavaScript, PHP, MySQL]
-summary: "A company profile with a dynamic product catalogue and an admin panel for managing products and customer inquiries."
+title: "Berlian Teknik Nusantara — Company Profile & Cable Catalogue"
+year: 2026
+role: Web Developer
+stack: [Laravel, MySQL]
+summary: "A company profile with a cable catalogue grouped by type, specification pages, product filters, and an admin dashboard for customer messages."
 tags: [web, backend]
 order: 1
 featured: true
 cover: /covers/berlian-teknik-nusantara.svg
-links: {}
+links: { demo: "https://berlianteknus.co.id" }
 ---
 
-## Problem
+## Context
 
-PT Berlian Teknik Nusantara needed a web presence that could explain its engineering services and products while collecting inquiries from prospective clients. Product information was scattered across documents and private conversations. There was no single place to update the catalogue and no clear workflow for following up on incoming messages.
+Berlian Teknik Nusantara needed one place to introduce the company and present its electrical cable catalogue. The products are divided into several types — NYA, NYY, NYM, NYAF, NYMHY, and NYYHY — and prospective buyers need to see the specification of each type before contacting the company.
 
-## Constraints
+## Role
 
-The work ran on shared hosting with native PHP and no framework. There was no build pipeline, no separate staging environment, and deployment went straight to production. The content editor was not a developer, so the admin panel had to be usable without technical supervision.
+I built the company profile, product catalogue, and admin dashboard. The catalogue is organised by type, every product has a specification page, and visitors can filter the catalogue by type. Messages from prospective customers arrive in a dashboard so they can be followed up without changing code.
 
 ## Decisions
 
-I separated the public pages from the admin panel into distinct file modules, with the database connection and shared functions in a single layer. Products and contact messages lived in MySQL. The admin panel provided CRUD operations for products, while incoming messages were read as a queue.
+Laravel serves as the application foundation: routing, validation, and views live in one consistent structure. Product data is kept separate from presentation so adding a type or item does not require building a page from scratch. Specification pages use the same pattern for every type, keeping information easy to compare.
 
-On the frontend, layout was built with Flexbox and the content structure was kept consistent so it could be extended. Page metadata was filled per page, and domain, email, and deployment configuration were handled through cPanel. There was no ORM; queries were written explicitly so behaviour was easy to trace on shared hosting.
+On the admin side, the dashboard focuses on one task: reading and managing customer messages. There are no technical settings for the content manager to learn; they sign in, read messages, and follow up.
 
 ## Result
 
-The site runs as an active company profile, and the product catalogue can be updated without touching code. Inquiries arrive in one place, so follow-up no longer depends on memory or private chat. The project became an end-to-end exercise: frontend structure, data management, admin workflow, and production deployment.
+The site is live at <a href="https://berlianteknus.co.id" target="_blank" rel="noopener noreferrer">berlianteknus.co.id</a>. Visitors can browse the catalogue by type, open a specification page, and contact the company. Customer messages are collected in the dashboard instead of depending on private conversations.
 
 ## What I would change
 
-I would add consistent validation and prepared statements across every endpoint, then move secrets out of the codebase. If I rebuilt it, I would choose a small router and explicit templates from the start, plus automated backups before handing the admin panel to non-technical users.
+I would add cross-type product search, structured data on each product page for better indexing, and lighter product image management. For a growing catalogue, layered filters would be more useful than a single list.

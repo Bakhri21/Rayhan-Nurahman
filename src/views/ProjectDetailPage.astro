@@ -6,6 +6,7 @@ import type { ProjectEntry } from "../content.config";
 import type { Lang } from "../i18n/ui";
 import { localizePath, useTranslations } from "../i18n/utils";
 import { slugOf } from "../lib/content";
+import { profile } from "../data/profile";
 
 interface Props {
   entry: ProjectEntry;
@@ -40,7 +41,7 @@ const jsonLd = [
     dateCreated: String(entry.data.year),
     inLanguage: lang,
     url: new URL(projectPath, site).href,
-    author: { "@type": "Person", name: "Rayhan Nurahman" },
+    author: { "@type": "Person", name: profile.name },
     keywords: entry.data.stack.join(", "),
   },
 ];
@@ -148,7 +149,7 @@ const jsonLd = [
         </div>
 
         <div class="mt-4 flex flex-wrap gap-2">
-          {entry.data.tags.map((tag) => <Tag label={tag} />)}
+          {entry.data.tags.map((tag) => <Tag label={t.projects.filters[tag]} />)}
         </div>
       </aside>
     </div>

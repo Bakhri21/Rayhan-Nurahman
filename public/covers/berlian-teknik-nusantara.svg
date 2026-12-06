@@ -4,14 +4,14 @@
   <rect x="24" y="24" width="10" height="702" fill="#1e3a8a"/>
 
   <text x="72" y="104" font-family="'Courier New', monospace" font-size="20" letter-spacing="5" fill="#5f6672">ARSIP PROYEK / 01</text>
-  <text x="1128" y="104" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="4" fill="#5f6672">2023</text>
+  <text x="1128" y="104" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="4" fill="#5f6672">2026</text>
 
   <text x="1128" y="700" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="420" fill="#111827" opacity="0.055">01</text>
 
   <line x1="72" y1="470" x2="1128" y2="470" stroke="#9ca3af" stroke-width="1"/>
 
   <text x="72" y="570" font-family="Georgia, 'Times New Roman', serif" font-size="82" fill="#111827">Berlian Teknik</text>
-  <text x="72" y="626" font-family="'Courier New', monospace" font-size="24" fill="#5f6672">Company profile & product system</text>
+  <text x="72" y="626" font-family="'Courier New', monospace" font-size="24" fill="#5f6672">Company profile & cable catalogue</text>
 
-  <text x="72" y="690" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="#1e3a8a">PHP · MYSQL · 2023</text>
+  <text x="72" y="690" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="#1e3a8a">LARAVEL · MYSQL · 2026</text>
 </svg>

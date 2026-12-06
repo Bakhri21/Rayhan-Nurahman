@@ -1,0 +1,16 @@
+export const profile = {
+  name: "Rayhan Nurahman",
+  email: "rayhannurahman21@gmail.com",
+  phone: "+62 858 8158 2774",
+  phoneHref: "tel:+6285881582774",
+  location: "Kabupaten Bekasi, Jawa Barat",
+  locationEn: "Kabupaten Bekasi, West Java",
+  locationShort: "Kabupaten Bekasi, ID",
+  github: "https://github.com/Bakhri21",
+  githubLabel: "github.com/Bakhri21",
+  linkedin: "https://www.linkedin.com/in/rayhan-nurahman-1b29a2300/",
+  linkedinLabel: "linkedin.com/in/rayhan-nurahman",
+  portfolio: "https://webinovasion.com",
+  portfolioLabel: "webinovasion.com",
+  site: "https://rayhannurahman.dev",
+} as const;

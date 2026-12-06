@@ -1,36 +1,36 @@
 ---
 lang: id
 translationKey: berlian-teknik-nusantara
-title: "Company Profile & Product Management System — PT Berlian Teknik Nusantara"
-year: 2023
-role: Designer & Developer
-stack: [HTML, CSS (Flexbox), JavaScript, PHP, MySQL]
-summary: "Situs company profile dengan katalog produk dinamis dan panel admin untuk mengelola produk serta pesan pelanggan."
+title: "Berlian Teknik Nusantara — Company Profile & Katalog Kabel"
+year: 2026
+role: Web Developer
+stack: [Laravel, MySQL]
+summary: "Company profile dengan katalog kabel listrik per tipe, halaman spesifikasi, filter produk, dan dashboard admin untuk pesan pelanggan."
 tags: [web, backend]
 order: 1
 featured: true
 cover: /covers/berlian-teknik-nusantara.svg
-links: {}
+links: { demo: "https://berlianteknus.co.id" }
 ---
 
-## Masalah
+## Konteks
 
-PT Berlian Teknik Nusantara membutuhkan kehadiran web yang bisa menjelaskan layanan dan produk teknik mereka, sekaligus menampung pertanyaan dari calon pelanggan. Sebelumnya, informasi produk tersebar di dokumen dan percakapan pribadi. Tidak ada satu tempat untuk memperbarui katalog, dan tidak ada alur yang jelas untuk menindaklanjuti pesan masuk.
+Berlian Teknik Nusantara membutuhkan satu tempat untuk memperkenalkan perusahaan sekaligus menampilkan katalog kabel listrik. Produknya terbagi ke beberapa tipe — NYA, NYY, NYM, NYAF, NYMHY, dan NYYHY — dan calon pembeli perlu melihat spesifikasi masing-masing tipe sebelum menghubungi perusahaan.
 
-## Batasan
+## Peran
 
-Pekerjaan dilakukan di lingkungan shared hosting dengan PHP native tanpa framework. Tidak ada pipeline build, tidak ada staging terpisah, dan deploy dilakukan langsung ke produksi. Pengelola konten bukan developer, jadi panel admin harus cukup sederhana untuk dipakai tanpa pendampingan teknis.
+Saya membangun situs company profile, katalog produk, dan dashboard admin. Katalog disusun per tipe, setiap produk memiliki halaman spesifikasi, dan pengunjung bisa memfilter katalog berdasarkan tipe. Pesan dari calon pelanggan masuk ke dashboard agar bisa ditindaklanjuti tanpa mengubah kode.
 
 ## Keputusan
 
-Saya memisahkan halaman publik dan panel admin ke dalam modul file yang berbeda, dengan koneksi database dan fungsi bersama diletakkan di satu lapisan. Produk dan pesan kontak disimpan di MySQL. Panel admin menyediakan operasi CRUD untuk produk, sementara pesan masuk dibaca sebagai antrean.
+Laravel dipakai sebagai fondasi aplikasi: routing, validasi, dan tampilan berada dalam satu struktur yang konsisten. Data produk dipisahkan dari tampilan agar penambahan tipe atau item baru tidak memerlukan halaman baru dari awal. Halaman spesifikasi memakai pola yang sama untuk setiap tipe, sehingga informasi tetap mudah dibandingkan.
 
-Di sisi frontend, layout disusun dengan Flexbox dan struktur konten dibuat konsisten agar mudah diperluas. Metadata halaman diisi per halaman, dan konfigurasi domain, email, serta deployment ditangani lewat cPanel. Tidak ada ORM; query ditulis eksplisit supaya perilakunya mudah dilacak di shared hosting.
+Untuk sisi admin, dashboard difokuskan pada satu tugas: membaca dan mengelola pesan pelanggan. Tidak ada pengaturan teknis yang harus dipahami pengelola; mereka cukup masuk, membaca pesan, dan menindaklanjuti.
 
 ## Hasil
 
-Situs berjalan sebagai company profile aktif dan katalog produk dapat diperbarui tanpa menyentuh kode. Pesan dari calon pelanggan masuk ke satu tempat, sehingga tindak lanjut tidak lagi bergantung pada ingatan atau chat pribadi. Proyek ini menjadi latihan end-to-end: struktur frontend, pengelolaan data, alur admin, dan deployment produksi.
+Situs tayang di <a href="https://berlianteknus.co.id" target="_blank" rel="noopener noreferrer">berlianteknus.co.id</a>. Pengunjung dapat menelusuri katalog per tipe, membuka halaman spesifikasi, lalu menghubungi perusahaan. Pesan pelanggan terkumpul di dashboard dan tidak lagi bergantung pada percakapan pribadi.
 
 ## Yang akan saya ubah
 
-Saya akan menambahkan lapisan validasi dan prepared statement yang konsisten di semua endpoint, lalu memisahkan konfigurasi rahasia dari kode. Kalau diulang, saya memilih router kecil dan template yang eksplisit sejak awal, plus backup otomatis sebelum panel admin digunakan oleh orang non-teknis.
+Saya akan menambahkan pencarian produk lintas tipe, data terstruktur per halaman produk agar lebih mudah diindeks, dan pengelolaan gambar produk yang lebih ringan. Untuk katalog yang terus bertambah, filter bertingkat akan lebih berguna daripada daftar tunggal.

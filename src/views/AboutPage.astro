@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import type { Lang } from "../i18n/ui";
 import { localizePath, useTranslations } from "../i18n/utils";
+import { profile } from "../data/profile";
 
 interface Props {
   lang: Lang;
@@ -53,11 +54,30 @@ const alternates = {
             <dt class="uppercase tracking-[0.12em] text-muted">{t.home.locationLabel}</dt>
             <dd class="max-w-[60%] text-right leading-relaxed">{t.home.locationValue}</dd>
           </div>
+          <div class="flex items-start justify-between gap-4 border-b border-line px-3 py-2.5">
+            <dt class="uppercase tracking-[0.12em] text-muted">{t.contact.phoneLabel}</dt>
+            <dd class="max-w-[60%] text-right leading-relaxed">
+              <a class="link hover:text-accent" href={profile.phoneHref}>{profile.phone}</a>
+            </dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 border-b border-line px-3 py-2.5">
+            <dt class="uppercase tracking-[0.12em] text-muted">{t.contact.portfolioLabel}</dt>
+            <dd class="max-w-[60%] text-right leading-relaxed">
+              <a
+                class="link hover:text-accent"
+                href={profile.portfolio}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {profile.portfolioLabel}
+              </a>
+            </dd>
+          </div>
           <div class="flex items-start justify-between gap-4 px-3 py-2.5">
             <dt class="uppercase tracking-[0.12em] text-muted">{t.contact.emailLabel}</dt>
             <dd class="max-w-[60%] text-right leading-relaxed">
-              <a class="link hover:text-accent" href="mailto:rayhannurahman21@gmail.com">
-                rayhannurahman21@gmail.com
+              <a class="link hover:text-accent" href={`mailto:${profile.email}`}>
+                {profile.email}
               </a>
             </dd>
           </div>
@@ -80,7 +100,7 @@ const alternates = {
   <section class="border-b border-line py-14 md:py-20">
     <SectionHeader index="01" title={t.about.skillsTitle} eyebrow={t.about.skillsEyebrow} />
 
-    <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+    <div class="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
       {
         t.about.skillGroups.map((group) => (
           <div>

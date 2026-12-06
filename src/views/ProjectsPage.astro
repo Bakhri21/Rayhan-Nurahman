@@ -22,9 +22,7 @@ const projects = (await getCollection("projects", ({ data }) => data.lang === la
 const filters = [
   { key: "all", value: "all" },
   { key: "web", value: "web" },
-  { key: "simulation", value: "simulation" },
   { key: "backend", value: "backend" },
-  { key: "tool", value: "tool" },
 ] as const;
 
 const alternates = {

@@ -268,8 +268,9 @@
 }
 
 @media print {
-  header,
-  footer,
+  body > header,
+  body > footer,
+  .skip-link,
   .no-print {
     display: none !important;
   }

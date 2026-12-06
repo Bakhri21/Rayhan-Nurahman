@@ -1,7 +1,9 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { Lang } from "../i18n/ui";
 import { useTranslations } from "../i18n/utils";
+import { profile } from "../data/profile";
 
 interface Props {
   lang: Lang;
@@ -10,21 +12,17 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
+const projects = (await getCollection("projects", ({ data }) => data.lang === lang && !data.draft)).sort(
+  (a, b) => {
+    if (a.data.order !== b.data.order) return a.data.order - b.data.order;
+    return b.data.year - a.data.year;
+  },
+);
+
 const alternates = {
   id: "/cv/",
   en: "/en/cv/",
 };
-
-const skills = [
-  "HTML / CSS / Tailwind",
-  "JavaScript",
-  "Python (Flask)",
-  "PHP (native)",
-  "MySQL / MongoDB",
-  "Chart.js",
-  "Git",
-  "Deployment (cPanel, Vercel)",
-];
 ---
 
 <BaseLayout
@@ -47,12 +45,38 @@ const skills = [
 
     <header class="mt-8 border-b border-line pb-6">
       <h1 class="font-serif text-4xl font-semibold tracking-tight md:text-5xl">
-        Rayhan Nurahman
+        {profile.name}
       </h1>
       <p class="mt-2 text-lg text-muted">{t.site.role}</p>
-      <p class="mt-4 font-mono text-[11px] leading-relaxed text-muted">
-        rayhannurahman21@gmail.com · github.com/bakhri21 · Bekasi, Indonesia
-      </p>
+      <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] leading-relaxed text-muted">
+        <span>{lang === "id" ? profile.location : profile.locationEn}</span>
+        <a class="link hover:text-accent" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a class="link hover:text-accent" href={profile.phoneHref}>{profile.phone}</a>
+        <a
+          class="link hover:text-accent"
+          href={profile.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {profile.linkedinLabel}
+        </a>
+        <a
+          class="link hover:text-accent"
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {profile.githubLabel}
+        </a>
+        <a
+          class="link hover:text-accent"
+          href={profile.portfolio}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {profile.portfolioLabel}
+        </a>
+      </div>
     </header>
 
     <section class="mt-8">
@@ -64,11 +88,48 @@ const skills = [
 
     <section class="mt-8">
       <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+        {t.cv.projectsTitle}
+      </h2>
+      <div class="mt-3 space-y-3">
+        {
+          projects.map((project) => (
+            <div class="border-t border-line pt-2">
+              <p class="font-semibold">{project.data.title}</p>
+              <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                {project.data.stack.join(" · ")}
+              </p>
+              <p class="mt-1 text-sm leading-relaxed text-muted">{project.data.summary}</p>
+              {project.data.links.demo && (
+                <p class="mt-1 font-mono text-[10px] text-muted">
+                  {new URL(project.data.links.demo).host}
+                </p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-8">
+      <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
         {t.cv.skillsTitle}
       </h2>
-      <ul class="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 font-mono text-[11px] text-muted sm:grid-cols-2">
-        {skills.map((skill) => <li>– {skill}</li>)}
-      </ul>
+      <div class="mt-3 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        {
+          t.about.skillGroups.map((group) => (
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                {group.title}
+              </p>
+              <ul class="mt-1 font-mono text-[11px] text-muted">
+                {group.items.map((item) => (
+                  <li>– {item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
     </section>
 
     <section class="mt-8">
@@ -100,7 +161,17 @@ const skills = [
       <h2 class="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
         {t.cv.educationTitle}
       </h2>
-      <p class="mt-2 text-sm leading-relaxed">{t.cv.education}</p>
+      <div
+        class="mt-3 flex flex-col gap-1 border-t border-line pt-3 sm:flex-row sm:items-baseline sm:justify-between"
+      >
+        <div>
+          <p class="font-semibold">{t.cv.education.school}</p>
+          <p class="text-sm leading-relaxed text-muted">{t.cv.education.degree}</p>
+        </div>
+        <p class="font-mono text-[10px] leading-relaxed text-muted sm:text-right">
+          {t.cv.education.period} · {t.cv.education.gpa}
+        </p>
+      </div>
     </section>
 
     <p class="no-print mt-8 font-mono text-[10px] leading-relaxed text-muted">
