@@ -84,7 +84,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <text x="88" y="428" font-family="Georgia, 'Times New Roman', serif" font-size="32" fill="${muted}">Company profile, katalog produk, dan situs layanan.</text>
 
   <line x1="88" y1="500" x2="1112" y2="500" stroke="${line}" stroke-width="1"/>
-  <text x="88" y="548" font-family="'Courier New', monospace" font-size="18" letter-spacing="1" fill="${muted}">portfolio.rayhannurahman.workers.dev</text>
+  <text x="88" y="548" font-family="'Courier New', monospace" font-size="18" letter-spacing="1" fill="${muted}">rayhannurahman.my.id</text>
   <text x="1112" y="548" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${muted}">KABUPATEN BEKASI, ID</text>
 </svg>`;
 
@@ -103,7 +103,7 @@ const ogProject = ({ n, title, subtitle, stack, year }) => `<svg xmlns="http://w
   <text x="88" y="424" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${accent}">${esc(stack)}</text>
 
   <line x1="88" y1="500" x2="1112" y2="500" stroke="${line}" stroke-width="1"/>
-  <text x="88" y="548" font-family="'Courier New', monospace" font-size="18" letter-spacing="1" fill="${muted}">portfolio.rayhannurahman.workers.dev</text>
+  <text x="88" y="548" font-family="'Courier New', monospace" font-size="18" letter-spacing="1" fill="${muted}">rayhannurahman.my.id</text>
   <text x="1112" y="548" text-anchor="end" font-family="'Courier New', monospace" font-size="20" letter-spacing="2" fill="${muted}">KABUPATEN BEKASI, ID</text>
 </svg>`;
 

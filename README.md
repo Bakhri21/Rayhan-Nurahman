@@ -92,7 +92,7 @@ jalankan `npm run assets`. Script yang sama membuat OG PNG 1200×630 di
 | `PUBLIC_SITE_URL`     | tidak | URL absolut untuk canonical, sitemap, RSS, OG        |
 | `PUBLIC_WEB3FORMS_KEY`| tidak | access key Web3Forms; tanpa ini form jadi fallback email |
 
-`PUBLIC_SITE_URL` default ke `https://portfolio.rayhannurahman.workers.dev`.
+`PUBLIC_SITE_URL` default ke `https://rayhannurahman.my.id`.
 Ganti nilainya saat domain berubah; nilai ini di-inline saat build, jadi
 perubahan environment butuh build dan deploy ulang.
 
@@ -114,12 +114,13 @@ ditemukan tetap berbahasa Inggris tanpa JavaScript.
 Header keamanan ada di `public/_headers` dan ikut tersalin ke `dist/`. Cache,
 kompresi, dan Etag ditangani Cloudflare; tidak perlu cache rule tambahan.
 
-Domain produksi saat ini `https://portfolio.rayhannurahman.workers.dev`. Jika
-ingin memakai domain sendiri nanti, hubungkan domain di dashboard Workers, ubah
-`PUBLIC_SITE_URL`, lalu redeploy.
+Domain produksi `https://rayhannurahman.my.id` sudah terhubung ke Worker lewat
+custom domain Cloudflare. Pastikan `PUBLIC_SITE_URL` di environment build
+bernilai sama, lalu redeploy agar canonical, sitemap, RSS, dan OG ikut berubah.
 
-Analytics belum dipasang agar build tetap portabel. Cloudflare Web Analytics
-bisa diaktifkan dari dashboard tanpa mengubah kode.
+Cloudflare Web Analytics aktif lewat beacon di `src/layouts/BaseLayout.astro`.
+Token-nya bukan rahasia; jika site di dashboard diganti, perbarui token di file
+tersebut.
 
 ## Sebelum rilis
 

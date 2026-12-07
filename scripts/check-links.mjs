@@ -20,13 +20,16 @@ const ogMissing = new Map();
 const ogOffsite = new Map();
 const deadDomain = [];
 
-const DEAD_DOMAIN = "https://rayhannurahman.dev";
+const DEAD_DOMAINS = [
+  "https://rayhannurahman.dev",
+  "https://portfolio.rayhannurahman.workers.dev",
+];
 
 for (const file of files) {
   const html = readFileSync(file, "utf8");
   const page = "/" + file.slice(root.length + 1).replace(/\\/g, "/");
 
-  if (html.includes(DEAD_DOMAIN)) deadDomain.push(page);
+  if (DEAD_DOMAINS.some((domain) => html.includes(domain))) deadDomain.push(page);
 
   for (const match of html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)) {
     const tag = match[0];

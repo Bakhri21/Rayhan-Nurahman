@@ -12,5 +12,5 @@ export const profile = {
   linkedinLabel: "linkedin.com/in/rayhan-nurahman",
   portfolio: "https://webinovasion.com",
   portfolioLabel: "webinovasion.com",
-  site: "https://portfolio.rayhannurahman.workers.dev",
+  site: "https://rayhannurahman.my.id",
 } as const;

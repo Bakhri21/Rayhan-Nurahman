@@ -5,7 +5,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-const SITE_URL = process.env.PUBLIC_SITE_URL || "https://portfolio.rayhannurahman.workers.dev";
+const SITE_URL = process.env.PUBLIC_SITE_URL || "https://rayhannurahman.my.id";
 
 // Cloudflare Workers Static Assets serves the nearest 404.html for unmatched
 // paths. Astro only emits en/404/index.html, so copy it to en/404.html to give

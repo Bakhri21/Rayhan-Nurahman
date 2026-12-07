@@ -34,7 +34,7 @@ const {
 } = Astro.props;
 
 const t = useTranslations(lang);
-const site = Astro.site ?? new URL("https://portfolio.rayhannurahman.workers.dev");
+const site = Astro.site ?? new URL("https://rayhannurahman.my.id");
 const canonical = new URL(Astro.url.pathname, site);
 const ogImage = new URL(image, site);
 const ogImageAlt = imageAlt ?? `${title} — ${t.site.role}`;

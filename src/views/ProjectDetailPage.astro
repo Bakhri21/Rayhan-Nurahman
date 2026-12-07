@@ -31,7 +31,7 @@ const index = all.findIndex((item) => item.id === entry.id);
 const previous = index > 0 ? all[index - 1] : all[all.length - 1];
 const next = index < all.length - 1 ? all[index + 1] : all[0];
 
-const site = Astro.site ?? new URL("https://portfolio.rayhannurahman.workers.dev");
+const site = Astro.site ?? new URL("https://rayhannurahman.my.id");
 const jsonLd = [
   {
     "@context": "https://schema.org",
